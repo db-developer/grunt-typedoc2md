@@ -44,7 +44,7 @@ The plugin can be installed by the following command:
 
 <code>npm install grunt-typedoc2md --save-dev</code>
 
-Once installed, the plugin may be loaded from within your gruntfile:
+Once installed, the plugin may be loaded from within your Gruntfile.js:
 
 <code>grunt.loadNpmTasks( "grunt-typedoc2md" );</code>
 
@@ -57,19 +57,19 @@ Of cause, the task can be integrated into any complex build process.
 ## usage ##
 
 The following examples assume that the grunt plugin 'load-grunt-config' is used.
-Alternatively, the code can of course be integrated into the 'gruntfile.js' file.  
+Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
 
 ```javascript
 // file typedoc2md.js
 module.exports = function ( grunt, options ) {
   return {
     options: {
-      "config": "./conf/typedoc/typedoc.json"           // MUST be of JSON format
+      "config": "./.config/typedoc/typedoc.json"        // MUST be of JSON format
     },
     always: {
     },
     other: {
-      "config": "./conf/typedoc/other.typedoc.json",    // MUST be of JSON format
+      "config": "./.config/typedoc/other.typedoc.json", // MUST be of JSON format
       "typedoc-plugin-markdown": false,                 // In case you explicitly may not want to create markdown ;-)
       "plugin": [ "any", "other", "typedoc", "plugin" ]
     }
