@@ -6,8 +6,9 @@ convert typedoc to markdown.
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![jsdoc](https://img.shields.io/static/v1?label=jsdoc&message=%20api%20&color=blue)](https://jsdoc.app/)
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
+![Build & Test](https://github.com/db-developer/grunt-typedoc2md/actions/workflows/ci.yml/badge.svg)
 
-[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 ## content ##
 
@@ -79,6 +80,6 @@ module.exports = function ( grunt, options ) {
 
 See [typedoc guide](https://typedoc.org/guides/overview/) for settings, that can be used in typedoc.json.
 
-[\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 <!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
