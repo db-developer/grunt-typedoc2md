@@ -1,4 +1,4 @@
-# grunt-typedoc2md
+# grunt-typedoc2md #
 
 convert typedoc to markdown.
 
@@ -6,34 +6,34 @@ convert typedoc to markdown.
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![jsdoc](https://img.shields.io/static/v1?label=jsdoc&message=%20api%20&color=blue)](https://jsdoc.app/)
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
-[![codecov](https://codecov.io/gh/db-developer/grunt-typedoc2md/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-typedoc2md)
-[![Build Status](https://travis-ci.com/db-developer/grunt-typedoc2md.svg?branch=master)](https://travis-ci.com/db-developer/grunt-typedoc2md)
-[![dependencies](https://img.shields.io/librariesio/release/npm/grunt-typedoc2md)](https://libraries.io/)
+
+[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
 
 ## content ##
 
-* Usage (see further down this page)
-  * [Prerequisites](#prerequisites)
-  * [Getting started guide](#getting-started)
-  * [Usage and examples](#usage)
+- Usage (see further down this page)
+  - [Prerequisites](#prerequisites)
+  - [Getting started guide](#getting-started)
+  - [Usage and examples](#usage)
 
-* Developers
-  * [Testing grunt-typedoc2md](docs/grunt.md#testing)
-  * [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#code-coverage)
-  * [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
-  * [NPM integration of grunt-typedoc2md](docs/grunt.md#npm_integration)
-  * [Frameworks used for testing, building, etc.](docs/frameworks.md)
-  * [API of package grunt-typedoc2md](docs/api.index.md)
+- Developers
+  - [Testing grunt-typedoc2md](docs/grunt.md#testing)
+  - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#code-coverage)
+  - [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
+  - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm_integration)
+  - [Frameworks used for testing, building, etc.](docs/frameworks.md)
+  - [API of package grunt-typedoc2md](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
 
 ## prerequisites ##
 
 This plugin is independent from any specific **version** of
-* [typedoc](https://www.npmjs.com/package/typedoc)
-* [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown)
 
-**Nevertheless BOTH packages MUST be installed before running 'grunt-typedoc2md'**
+- [typedoc](https://www.npmjs.com/package/typedoc)
+- [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown)
+
+**Nevertheless BOTH packages MUST be installed before running 'grunt-typedoc2md'.**
 
 ## getting started ##
 
@@ -78,3 +78,7 @@ module.exports = function ( grunt, options ) {
 ```
 
 See [typedoc guide](https://typedoc.org/guides/overview/) for settings, that can be used in typedoc.json.
+
+[\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
