@@ -5,12 +5,12 @@
 "use strict";
 
 const path          = require( "path"            );
-const strings       = require( "./.conf/strings" );
+const strings       = require( "./.config/strings" );
 
 const env = {
   APIDIR:       path.join( `${ strings.DOCS }`, `${ strings.API }.md`  ),
   BUILDDIR:     `${ strings.BUILD }`,
-  CONFDIR:      `${ strings.DOT   }${ strings.CONF }`,
+  CONFDIR:      `${ strings.DOT   }${ strings.CONFIG }`,
   COVERAGEDIR:  path.join( `${ strings.DIST }`, `${ strings.COVERAGE }` ),
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
@@ -39,11 +39,9 @@ module.exports = function( grunt ) {
                                          strings.MKDIR,    `${ strings.COPY  }:build`,
                                          strings.JSONFILE,  strings.BUILDRO ]);
 
-  grunt.registerTask( strings.BUILDWP, [ strings.WEBPACK   ]);
-
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP    ]);
 
-  // run coverage (required by travis)
+  // run coverage
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           strings.NYCMOCHA ]);
 

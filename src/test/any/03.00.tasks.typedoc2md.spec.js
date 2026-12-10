@@ -82,14 +82,14 @@ const expect    = require( "expect.js"   );
                        }).not.to.throwException(( error ) => { done( error )});
       });
       it( "should be callable with parameter 'grunt'", ( done ) => {
-          const config = ".conf/typedoc/does-not-exist.json";
+          const config = ".config/typedoc/does-not-exist.json";
           expect(() => {  const jsonobj = tasks.readJSON( env.grunt )
                           expect( jsonobj ).to.be( undefined );
                           done();
                        }).not.to.throwException(( error ) => { done( error )});
       });
       it( "should be callable with parameter 'config' and fail", ( done ) => {
-          const config = ".conf/typedoc/does-not-exist.json";
+          const config = ".config/typedoc/does-not-exist.json";
           const errmsg = "Cannot read properties of undefined (reading 'log')"
           expect(() => {  const jsonobj = tasks.readJSON( undefined, config )
                           done( new Error( "Should be rejected!" ));
@@ -101,14 +101,14 @@ const expect    = require( "expect.js"   );
                        });
       });
       it( "should be callable with parameters 'grunt' and 'config' (0)", ( done ) => {
-          const config = ".conf/typedoc/does-not-exist.json";
+          const config = ".config/typedoc/does-not-exist.json";
           expect(() => {  const jsonobj = tasks.readJSON( env.grunt, config )
                           expect( jsonobj ).to.be( undefined );
                           done();
                        }).to.throwException(( error ) => { done( error )})
       });
       it( "should be callable with parameters 'grunt' and 'config' (1)", ( done ) => {
-          const config = ".conf/typedoc/typedoc.json";
+          const config = ".config/typedoc/typedoc.json";
           expect(() => {  const jsonobj = tasks.readJSON( env.grunt, config )
                           // console.log( jsonobj );
                           expect( jsonobj ).not.to.be( undefined );
@@ -184,48 +184,49 @@ const expect    = require( "expect.js"   );
       });
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (4)", ( done ) => {
           const config  = false;
-          const errmsg  = "The \"paths[0]\" argument must be of type string. Received undefined";
+          // typedoc words the argument name differently between versions ("paths[0]", "path")
+          const errmsg  = /^The ".+" argument must be of type string\. Received undefined$/;
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                               .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                     ( error ) => {
                                       // console.log( error );
                                       expect( error ).to.be.a( TypeError );
-                                      expect( error.message === errmsg ).to.be.ok();
+                                      expect( error.message ).to.match( errmsg );
                                       done();
                                })
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       });
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (5)", ( done ) => {
-          const config  = ".conf/typedoc/typedoc.json";
+          const config  = ".config/typedoc/typedoc.json";
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                               .then((  value ) => { done()})
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       }).timeout( 40000 );
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (6)", ( done ) => {
-          const config  = ".conf/typedoc/typedoc.json";
+          const config  = ".config/typedoc/typedoc.json";
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
                               .then((  value ) => { done()})
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       }).timeout( 40000 );
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (7)", ( done ) => {
-          const config  = ".conf/typedoc/other.1.typedoc.json";
+          const config  = ".config/typedoc/other.1.typedoc.json";
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
                               .then((  value ) => { done()})
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       }).timeout( 40000 );
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (8)", ( done ) => {
-          const config  = ".conf/typedoc/other.1.typedoc.json";
+          const config  = ".config/typedoc/other.1.typedoc.json";
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                               .then((  value ) => { done()})
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       }).timeout( 40000 );
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (9)", ( done ) => {
-          const config  = ".conf/typedoc/other.2.typedoc.json";
+          const config  = ".config/typedoc/other.2.typedoc.json";
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
                               .then((  value ) => { done()})
                               .catch(( error ) => { done( error )});

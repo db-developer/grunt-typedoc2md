@@ -1,16 +1,68 @@
 # Changelog
 
+[\[BOTTOM\]](#001---2024-07-12) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [Unreleased] - \<date\>
 
 ### Added
 
 - No additions yet
 
+### Changed
+
+- No changes yet
+
 ### Fixed
 
-- No Fixes yet
+- No fixes yet
+
+## [0.0.4] - \<date\>
+
+### Added
+
+- `AI.md` to document the use of AI in the development of this project
+- GitHub workflows on Node.js 24, as in the other grunt plugins: CI runs
+  `grunt test` with coverage and `grunt build`; release checks that the
+  version matches the release tag and is not yet on npm, packs `build/` with
+  `grunt dist` and publishes that `.tgz`
+- Build & Test badge of the CI workflow
+
+### Changed
+
+- Moved the configuration folder from `.conf/` to `.config/`
+- `README.md` and `CHANGELOG.md` follow the templates of the documentation
+  conventions (order of title, badges and navigation; complete navigation
+  lines)
+- Removed the badges for Travis CI and codecov, and the Travis CI
+  configuration (`.travis.yml`)
+- Removed the dependencies badge: its data source, Libraries.io, was shut
+  down (#6)
+- Removed the unused webpack build: the task `webpack_build`, its
+  configuration and the devDependencies `webpack`, `grunt-webpack` and
+  `babel-loader`; `grunt build` bundles with Rollup
+- Removed the legacy ESLint configuration in `.config/vscode/`; the VS Code
+  ESLint extension uses `.config/eslint/eslint.config.js`
+- **Breaking:** requires Node.js 24 or later (`engines.node` is now `>=24`)
+- Updated all devDependencies to their latest versions, among them
+  `@babel/core` 8, `grunt-eslint` 27 (ESLint 10), `grunt-jsdoc2md` 2,
+  `grunt-nyc-mocha` 2 and `grunt-call-npm` 1
+- Added `@eslint/js` and `globals` as devDependencies (required by the ESLint
+  configuration since ESLint 10)
+- Moved the GitLab CI configuration from `.gitlab-ci.yml` to
+  `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- The typedoc test configurations set `compilerOptions.types` to an empty
+  list, so type packages in `node_modules/@types` (e.g. `@types/gensync` of
+  `@babel/core` 8) no longer break the test runs
+
+### Fixed
+
+- The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
+  Gruntfile is linted on case-sensitive file systems (#1)
+- ESLint parses the CommonJS sources as `commonjs` instead of `module`:
+  `ecmaVersion` and `sourceType` moved from `parserOptions` to
+  `languageOptions`, where ESLint's flat config reads them (#3)
 
 ## [0.0.3] - 2024-07-12
 
@@ -23,3 +75,7 @@ Some minor fixes
 ## [0.0.1] - 2024-07-12
 
 Initial version
+
+[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->

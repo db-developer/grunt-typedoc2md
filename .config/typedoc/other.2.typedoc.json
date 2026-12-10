@@ -1,5 +1,6 @@
 {
   "entryPoints":  [ "src/test/template/index.ts" ],
   "plugin":       [],
-  "out":          "./dist/testdocs"
+  "out":          "./dist/testdocs",
+  "compilerOptions": { "types": [] }
 }
