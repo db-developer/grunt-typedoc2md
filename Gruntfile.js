@@ -43,7 +43,7 @@ module.exports = function( grunt ) {
 
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP    ]);
 
-  // run coverage (required by travis)
+  // run coverage
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           strings.NYCMOCHA ]);
 
