@@ -1,5 +1,6 @@
 {
   "entryPoints":  [ "src/test/template/index.ts" ],
   "plugin":       [ "typedoc-plugin-markdown" ],
-  "out":          "./dist/testdocs"
+  "out":          "./dist/testdocs",
+  "compilerOptions": { "types": [] }
 }

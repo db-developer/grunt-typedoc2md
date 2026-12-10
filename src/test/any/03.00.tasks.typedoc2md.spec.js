@@ -184,13 +184,14 @@ const expect    = require( "expect.js"   );
       });
       it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (4)", ( done ) => {
           const config  = false;
-          const errmsg  = "The \"paths[0]\" argument must be of type string. Received undefined";
+          // typedoc words the argument name differently between versions ("paths[0]", "path")
+          const errmsg  = /^The ".+" argument must be of type string\. Received undefined$/;
           expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                               .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                     ( error ) => {
                                       // console.log( error );
                                       expect( error ).to.be.a( TypeError );
-                                      expect( error.message === errmsg ).to.be.ok();
+                                      expect( error.message ).to.match( errmsg );
                                       done();
                                })
                               .catch(( error ) => { done( error )});
