@@ -52,6 +52,11 @@ All notable changes to this project will be documented in this file.
   configuration since ESLint 10)
 - Moved the GitLab CI configuration from `.gitlab-ci.yml` to
   `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- ESLint lints the whole code base (`Gruntfile.js`, `.config/`, `src/`), not
+  only `src/lib/`, with separate config sections for production code,
+  tests (mocha globals) and tool configuration; `ignores` is a global
+  ignore now. Fixed the findings: an octal literal and an unused variable
+  in `.config/grunt/`, unused bindings in the tests (#2)
 - The typedoc test configurations set `compilerOptions.types` to an empty
   list, so type packages in `node_modules/@types` (e.g. `@types/gensync` of
   `@babel/core` 8) no longer break the test runs

@@ -9,7 +9,6 @@ const expect    = require( "expect.js"   );
 
   describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.js'", () => {
     const tasks   = require( "../../lib/tasks/typedoc2md"   );
-    const options = require( "../../lib/options/typedoc2md" );
 
     describe( "Testing exports of module 'typedoc2md'", () => {
       it( "Function 'executeTypeDoc2MD' should exist", () => {
@@ -82,7 +81,6 @@ const expect    = require( "expect.js"   );
                        }).not.to.throwException(( error ) => { done( error )});
       });
       it( "should be callable with parameter 'grunt'", ( done ) => {
-          const config = ".config/typedoc/does-not-exist.json";
           expect(() => {  const jsonobj = tasks.readJSON( env.grunt )
                           expect( jsonobj ).to.be( undefined );
                           done();
@@ -91,7 +89,7 @@ const expect    = require( "expect.js"   );
       it( "should be callable with parameter 'config' and fail", ( done ) => {
           const config = ".config/typedoc/does-not-exist.json";
           const errmsg = "Cannot read properties of undefined (reading 'log')"
-          expect(() => {  const jsonobj = tasks.readJSON( undefined, config )
+          expect(() => {  tasks.readJSON( undefined, config );
                           done( new Error( "Should be rejected!" ));
                        }).to.throwException(( error ) => {
                           // console.log( error );
