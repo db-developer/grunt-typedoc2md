@@ -67,6 +67,9 @@ All notable changes to this project will be documented in this file.
   `grunt-jsonfile` 2, `grunt-jsdoc2md` 2.0.1 and `@rollup/plugin-commonjs`
   29.1.1; `grunt test` starts with `check_outdated` and fails while a
   devDependency is outdated (#10)
+- Moved the tests from `src/test/any/` to `src/test/lib/` and the test
+  templates from `src/test/template/` to `src/test/templates/`, as in the
+  other grunt plugins (#11)
 
 ### Fixed
 
