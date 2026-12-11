@@ -29,6 +29,7 @@ during a Grunt build.
   - [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
   - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
+  - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-typedoc2md](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)\
