@@ -8,6 +8,7 @@
 * [grunt-typedoc2md/tasks/typedoc2md](#module_grunt-typedoc2md/tasks/typedoc2md)
     * [~getTypeDoc()](#module_grunt-typedoc2md/tasks/typedoc2md..getTypeDoc) ⇒
     * [~readJSON(config)](#module_grunt-typedoc2md/tasks/typedoc2md..readJSON) ⇒ <code>object</code>
+    * [~setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin) ⇒ <code>Object</code>
     * [~executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD)
     * [~runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md..runTaskTypeDoc2MD) ⇒ <code>Promise</code>
     * [~registerMultiTaskTypeDoc2MD(grunt)](#module_grunt-typedoc2md/tasks/typedoc2md..registerMultiTaskTypeDoc2MD)
@@ -29,6 +30,20 @@
 | Param | Type |
 | --- | --- |
 | config | <code>\*</code> | 
+
+
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md~setMarkdownPlugin([config], [enabled]) ⇒ <code>Object</code>
+> Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
+>  of the typedoc options. Other plugins in the list are kept.
+
+**Returns**: <code>Object</code> - the typedoc options passed as 'config' (or the new object)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [config] | <code>Object</code> | typedoc options; changed in place. If it is                              null or undefined, a new object is used. |
+| [enabled] | <code>boolean</code> | true adds the markdown plugin (once); any                              other value removes it. |
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD"></a>
