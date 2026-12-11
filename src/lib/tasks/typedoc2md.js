@@ -40,6 +40,7 @@ function _init_STRINGS() {
     READJSON:                       "readJSON",
     REGISTERMULTITASKTYPEDOC2MD:    "registerMultiTaskTypeDoc2MD",
     RUNTASKTYPEDOC2MD:              "runTaskTypeDoc2MD",
+    SETMARKDOWNPLUGIN:              "setMarkdownPlugin",
     STRING:                         "string"
   };
 }
@@ -80,6 +81,33 @@ function readJSON( grunt, config ) {
 }
 
 /**
+ *  Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
+ *  of the typedoc options. Other plugins in the list are kept.
+ *
+ *  @param  {Object}  [config]  typedoc options; changed in place. If it is
+ *                              null or undefined, a new object is used.
+ *  @param  {boolean} [enabled] true adds the markdown plugin (once); any
+ *                              other value removes it.
+ *  @return {Object}  the typedoc options passed as 'config' (or the new object)
+ */
+function setMarkdownPlugin( config, enabled ) {
+  config = config || { };
+  if ( enabled === true ) {
+       if ( Array.isArray( config.plugin )) {
+            if ( ! config.plugin.includes( _STRINGS.PLUGIN )) {
+                 config.plugin.push( _STRINGS.PLUGIN );
+            }
+       }
+       else config.plugin = [ _STRINGS.PLUGIN ];
+  }
+  else if ( Array.isArray( config.plugin )) {
+       const index = config.plugin.indexOf( _STRINGS.PLUGIN );
+       if ( index >= 0 ) { config.plugin.splice( index, 1 )}
+  }
+  return config;
+}
+
+/**
  *  Return a promise for executing
  *
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
@@ -109,17 +137,7 @@ function executeTypeDoc2MD( grunt, task, obj ) {
         }
         else grunt.verbose.ok( logmsg );
 
-        if ( obj[ _STRINGS.PLUGIN ] === true ) {
-             if ( Array.isArray( config?.plugin )) {
-                  if ( ! config.plugin.includes( _STRINGS.PLUGIN )) {
-                       config.plugin.push( _STRINGS.PLUGIN );
-                  }
-             }
-             else config.plugin = [ _STRINGS.PLUGIN ];
-        }
-        else if ( Array.isArray( config?.plugin )) {
-             config.plugin.splice( config.plugin.indexOf( _STRINGS.PLUGIN ), 1 );
-        }
+        setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
         typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
           return app.convert().then(( project ) => {
@@ -173,4 +191,7 @@ Object.defineProperty( module.exports, _STRINGS.REGISTERMULTITASKTYPEDOC2MD, {
   writable: false, enumerable: true, configurable: false });
 Object.defineProperty( module.exports, _STRINGS.RUNTASKTYPEDOC2MD, {
   value:    runTaskTypeDoc2MD,
+  writable: false, enumerable: true, configurable: false });
+Object.defineProperty( module.exports, _STRINGS.SETMARKDOWNPLUGIN, {
+  value:    setMarkdownPlugin,
   writable: false, enumerable: true, configurable: false });

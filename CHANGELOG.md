@@ -97,6 +97,10 @@ All notable changes to this project will be documented in this file.
   `options`. It also passed `plugin` as a task option, which the task
   ignores: further typedoc plugins belong in the JSON file given by
   `config` (#15)
+- `"typedoc-plugin-markdown": false` removed the last plugin of `plugin` in
+  the typedoc options when `typedoc-plugin-markdown` was not listed; it now
+  removes only `typedoc-plugin-markdown`. The plugin handling moved into the
+  function `setMarkdownPlugin` (#23)
 
 ## [0.0.3] - 2024-07-12
 

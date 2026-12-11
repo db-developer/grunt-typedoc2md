@@ -36,6 +36,53 @@ const expect    = require( "expect.js"   );
           expect( tasks.runTaskTypeDoc2MD ).not.to.be( null       );
           expect( tasks.runTaskTypeDoc2MD ).to.be.a(   "function" );
       });
+      it( "Function 'setMarkdownPlugin' should exist", () => {
+          expect( tasks.setMarkdownPlugin ).not.to.be( undefined  );
+          expect( tasks.setMarkdownPlugin ).not.to.be( null       );
+          expect( tasks.setMarkdownPlugin ).to.be.a(   "function" );
+      });
+    });
+    describe( "Testing function 'setMarkdownPlugin' of module 'typedoc2md'", () => {
+      const MD = "typedoc-plugin-markdown";
+      it( "should be callable without parameters and return an object without plugins", () => {
+          expect( tasks.setMarkdownPlugin()).to.eql({ });
+      });
+      it( "should be callable with parameter 'config' null", () => {
+          expect( tasks.setMarkdownPlugin( null, true  )).to.eql({ plugin: [ MD ]});
+          expect( tasks.setMarkdownPlugin( null, false )).to.eql({ });
+      });
+      it( "should be callable with parameter 'config' undefined", () => {
+          expect( tasks.setMarkdownPlugin( undefined, true  )).to.eql({ plugin: [ MD ]});
+          expect( tasks.setMarkdownPlugin( undefined, false )).to.eql({ });
+      });
+      it( "should remove the markdown plugin, if parameter 'enabled' is null", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ "a", MD ]}, null )).to.eql({ plugin: [ "a" ]});
+      });
+      it( "should remove the markdown plugin, if parameter 'enabled' is undefined", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ MD, "a" ]})).to.eql({ plugin: [ "a" ]});
+      });
+      it( "should return the object passed as 'config'", () => {
+          const config = { plugin: [ "a" ]};
+          expect( tasks.setMarkdownPlugin( config, true )).to.be( config );
+      });
+      it( "should add the markdown plugin, if 'config' has no plugins", () => {
+          expect( tasks.setMarkdownPlugin({ out: "x" }, true )).to.eql({ out: "x", plugin: [ MD ]});
+      });
+      it( "should append the markdown plugin to other plugins", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ "a", "b" ]}, true )).to.eql({ plugin: [ "a", "b", MD ]});
+      });
+      it( "should not add the markdown plugin twice", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ MD, "a" ]}, true )).to.eql({ plugin: [ MD, "a" ]});
+      });
+      it( "should remove only the markdown plugin", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ "a", MD, "b" ]}, false )).to.eql({ plugin: [ "a", "b" ]});
+      });
+      it( "should keep all plugins, if the markdown plugin is not listed (#23)", () => {
+          expect( tasks.setMarkdownPlugin({ plugin: [ "a", "b" ]}, false )).to.eql({ plugin: [ "a", "b" ]});
+      });
+      it( "should not add a list of plugins, if 'config' has none and 'enabled' is false", () => {
+          expect( tasks.setMarkdownPlugin({ out: "x" }, false )).to.eql({ out: "x" });
+      });
     });
     describe( "Testing function 'getTypeDoc' of module 'typedoc2md'", () => {
       it( "should be callable without parameters and resolve", ( done ) => {
