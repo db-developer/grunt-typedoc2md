@@ -21,7 +21,7 @@ const _STRINGS = {
   PROPERTY_TASKNAME_TYPEDOC2MD:    "TASKNAME_TYPEDOC2MD",
   PROPERTY_TASKDESC_TYPEDOC2MD:    "TASKDESCRIPTION_TYPEDOC2MD",
   TASKNAME_TYPEDOC2MD:             "typedoc2md",
-  TASKDESCRIPTION_TYPEDOC2MD:      "Check package.json for dependencies"
+  TASKDESCRIPTION_TYPEDOC2MD:      "Convert typedoc to markdown"
 };
 
 // Module exports:
