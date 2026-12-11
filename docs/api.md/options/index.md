@@ -19,3 +19,5 @@
 | grunt | <code>grunt</code> | 
 | task | <code>grunt.task</code> | 
 
+
+<!-- markdownlint-disable-file -->

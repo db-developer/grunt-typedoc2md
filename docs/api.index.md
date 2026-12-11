@@ -19,3 +19,5 @@
     * [~executeTypeDoc2MD(grunt, task, obj)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD)
     * [~runTaskTypeDoc2MD()](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md..runTaskTypeDoc2MD) ⇒ <code>Promise</code>
     * [~registerMultiTaskTypeDoc2MD(grunt)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md..registerMultiTaskTypeDoc2MD)
+
+<!-- markdownlint-disable-file -->
