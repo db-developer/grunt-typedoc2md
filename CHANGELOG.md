@@ -101,6 +101,9 @@ All notable changes to this project will be documented in this file.
   the typedoc options when `typedoc-plugin-markdown` was not listed; it now
   removes only `typedoc-plugin-markdown`. The plugin handling moved into the
   function `setMarkdownPlugin` (#23)
+- The task description of `typedoc2md` (shown by `grunt --help`) was
+  `Check package.json for dependencies`, copied from grunt-check-outdated;
+  it is now `Convert typedoc to markdown` (#24)
 
 ## [0.0.3] - 2024-07-12
 
