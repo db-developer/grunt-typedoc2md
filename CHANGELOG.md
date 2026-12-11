@@ -74,6 +74,9 @@ All notable changes to this project will be documented in this file.
   (`* text=auto eol=lf` in `.gitattributes`). The sources no longer have
   CRLF on Windows, so the generated API documentation no longer contains
   lone CRs: Git treats it as text again and shows its diffs (#13)
+- The package contains `AGENTS.md`, `AI.md` and `CHANGELOG.md` (`files` in
+  `package.json`); `grunt build` copies all Markdown files of the root and
+  `LICENSE` into `build/` (#14)
 
 ### Fixed
 
