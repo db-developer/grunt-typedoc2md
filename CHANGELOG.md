@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [1.0.1] - \<date\>
+
+### Changed
+
+- Updated the devDependency `grunt-jsdoc2md` to ^2.1.1 and regenerated the API
+  documentation: every page ends with a markdownlint directive and has LF
+  line endings (#29)
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

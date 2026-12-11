@@ -119,9 +119,10 @@ in `.config/grunt/*.js`.
   `jsonfile` writes `build/package.json`, then Rollup; see section 1).
 - API documentation: `npx grunt docs` (ESLint, then jsdoc2md from `src/lib/`
   to `docs/api.md/` and `docs/api.index.md`). Run it whenever JSDoc
-  comments change, and commit `docs/` together with the code change. The
-  jsdoc2md templates write CRLF into the working copy; git stores LF
-  (`.gitattributes`), so only line endings differ there.
+  comments change, and commit `docs/` together with the code change.
+  grunt-jsdoc2md writes LF line endings and ends every page with
+  `<!-- markdownlint-disable-file -->`, so markdownlint skips the generated
+  files.
 - Package: `npx grunt dist` (`clean:dist` removes `dist/*.tgz`, then
   `call_npm:pack` runs `npm pack ./build --pack-destination ./dist`).
   Run `build` first: it creates `dist/`, which `npm pack` does not

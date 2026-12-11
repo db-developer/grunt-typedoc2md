@@ -4,3 +4,5 @@
 ## grunt-typedoc2md/constants
 > constants.js: grunt-typedoc2md
 
+
+<!-- markdownlint-disable-file -->
