@@ -11,7 +11,8 @@
 > Register a multitask for typedoc2md.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - obj<code>Array.&lt;strings&gt;</code> - obj.args  an array of arguments<code>Array.&lt;any&gt;</code> - obj.opts  an array of options  
-**See**: Function [toArgs](typedoc2md.md#.toArgs)         published by module typedoc2md for a detailed function description.  
+**See**: Function [toArgs](typedoc2md.md#.toArgs)
+         published by module typedoc2md for a detailed function description.  
 
 | Param | Type |
 | --- | --- |

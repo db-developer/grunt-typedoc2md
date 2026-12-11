@@ -70,6 +70,10 @@ All notable changes to this project will be documented in this file.
 - Moved the tests from `src/test/any/` to `src/test/lib/` and the test
   templates from `src/test/template/` to `src/test/templates/`, as in the
   other grunt plugins (#11)
+- Text files are checked out with LF on every platform
+  (`* text=auto eol=lf` in `.gitattributes`). The sources no longer have
+  CRLF on Windows, so the generated API documentation no longer contains
+  lone CRs: Git treats it as text again and shows its diffs (#13)
 
 ### Fixed
 
