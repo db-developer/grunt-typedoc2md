@@ -63,6 +63,10 @@ All notable changes to this project will be documented in this file.
 - Removed the unused `move` task configuration (`.config/grunt/move.js`)
   and its string; `grunt dist` packs `build/` into `dist/` with
   `npm pack --pack-destination` (#9)
+- Updated the devDependencies `grunt-call-npm` 2, `grunt-check-outdated` 2,
+  `grunt-jsonfile` 2, `grunt-jsdoc2md` 2.0.1 and `@rollup/plugin-commonjs`
+  29.1.1; `grunt test` starts with `check_outdated` and fails while a
+  devDependency is outdated (#10)
 
 ### Fixed
 
