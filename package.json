@@ -1,6 +1,6 @@
 {
   "name": "grunt-typedoc2md",
-  "version": "0.0.3",
+  "version": "1.0.0",
   "description": "convert typedoc to markdown",
   "author": {
     "name": "Dirk Brenckmann",
