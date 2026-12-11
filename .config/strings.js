@@ -5,7 +5,6 @@
 
 module.exports = {
   ALL:          "all",
-  ANY:          "any",
   API:          "api",
   BUILD:        "build",
   BUILDRO:      "rollup_build",
@@ -32,7 +31,7 @@ module.exports = {
   ROLLUP:       "rollup",
   SRC:          "src",
   TASKS:        "tasks",
-  TEMPLATE:     "template",
+  TEMPLATES:    "templates",
   TEST:         "test",
   TMP:          "tmp",
   TYPEDOC2MD:   "typedoc2md"
