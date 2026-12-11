@@ -77,6 +77,13 @@ All notable changes to this project will be documented in this file.
 - The package contains `AGENTS.md`, `AI.md` and `CHANGELOG.md` (`files` in
   `package.json`); `grunt build` copies all Markdown files of the root and
   `LICENSE` into `build/` (#14)
+- `README.md` has the sections "Requirements" (replaces "prerequisites")
+  and "Versioning" and documents the options `config`,
+  `typedoc-plugin-markdown` and `dryrun` with their defaults; the navigation
+  lines of `README.md` and `AI.md` are complete and sorted. `docs/grunt.md`
+  describes the current layout, tasks and npm scripts, `frameworks.md` lists
+  jsdoc, `contributing.md` names this project; all hand-written Markdown
+  files, including the issue templates in `.github/`, are lint-clean (#15)
 
 ### Fixed
 
@@ -85,6 +92,11 @@ All notable changes to this project will be documented in this file.
 - ESLint parses the CommonJS sources as `commonjs` instead of `module`:
   `ecmaVersion` and `sourceType` moved from `parserOptions` to
   `languageOptions`, where ESLint's flat config reads them (#3)
+- The usage example in `README.md` set the options directly in a target,
+  where the task does not read them; it now sets them in the target's
+  `options`. It also passed `plugin` as a task option, which the task
+  ignores: further typedoc plugins belong in the JSON file given by
+  `config` (#15)
 
 ## [0.0.3] - 2024-07-12
 
