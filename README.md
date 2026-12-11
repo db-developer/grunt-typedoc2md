@@ -1,4 +1,4 @@
-# grunt-typedoc2md #
+# grunt-typedoc2md
 
 convert typedoc to markdown.
 
@@ -8,78 +8,150 @@ convert typedoc to markdown.
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
 ![Build & Test](https://github.com/db-developer/grunt-typedoc2md/actions/workflows/ci.yml/badge.svg)
 
-[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
-## content ##
+`grunt-typedoc2md` is a Grunt plugin that runs [typedoc](https://typedoc.org/)
+with the plugin
+[typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown),
+so the API documentation of a TypeScript project is generated as Markdown
+during a Grunt build.
+
+## content
 
 - Usage (see further down this page)
-  - [Prerequisites](#prerequisites)
+  - [Requirements](#requirements)
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
-
+  - [Versioning](#versioning)
 - Developers
   - [Testing grunt-typedoc2md](docs/grunt.md#testing)
   - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#code-coverage)
   - [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
-  - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm_integration)
+  - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [API of package grunt-typedoc2md](docs/api.index.md)
 
-[Changelog](CHANGELOG.md)
+[Changelog](CHANGELOG.md)\
+[Details on AI assistance during development](AI.md)
 
-## prerequisites ##
+## requirements
 
-This plugin is independent from any specific **version** of
+- Node.js \>= 24
+- Grunt 1.x
+- [typedoc](https://www.npmjs.com/package/typedoc) and
+  [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown):
+  both are dependencies of `grunt-typedoc2md` in any version (`*`), so npm
+  installs them together with the plugin.
 
-- [typedoc](https://www.npmjs.com/package/typedoc)
-- [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown)
+## getting started
 
-**Nevertheless BOTH packages MUST be installed before running 'grunt-typedoc2md'.**
-
-## getting started ##
-
-This guide assumes, that you are familiar with the use of
+This guide assumes that you are familiar with the use of
 [npm](https://npmjs.com "Homepage of npm") and
-[grunt](https://gruntjs.com "Homepage of grunt").  
-The plugin can be installed by the following command:
+[grunt](https://gruntjs.com "Homepage of grunt").
 
-<code>npm install grunt-typedoc2md --save-dev</code>
+Install the plugin as a development dependency:
 
-Once installed, the plugin may be loaded from within your Gruntfile.js:
+```bash
+npm install grunt-typedoc2md --save-dev
+```
 
-<code>grunt.loadNpmTasks( "grunt-typedoc2md" );</code>
+Once installed, load the plugin in your `Gruntfile.js`:
 
-Setup the task configuration as described below (see usage) and run the task:
+```javascript
+grunt.loadNpmTasks( "grunt-typedoc2md" );
+```
 
-<code>grunt typedoc2md</code>
+Set up the task configuration as described below (see [usage](#usage)) and
+run the task:
 
-Of cause, the task can be integrated into any complex build process.
+```bash
+grunt typedoc2md
+```
 
-## usage ##
+Of course, the task can be integrated into any complex build process.
 
-The following examples assume that the grunt plugin 'load-grunt-config' is used.
-Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
+## usage
+
+`typedoc2md` is a multi-task. Its options are read with Grunt's
+`this.options()`, so they are set in the `options` of the task or of a
+target; a target's `options` override those of the task.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `config` | `false` | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON; if it cannot be read, the task logs an error and runs typedoc without these options. typedoc writes its output to the folder named in `out`. |
+| `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
+| `dryrun` | `false` | `true` only logs the typedoc options that would be used and does not run typedoc. |
+
+Further typedoc plugins are listed in `plugin` in the JSON file given by
+`config`, not in the task options.
+
+The following example assumes that the grunt plugin `load-grunt-config` is
+used. Alternatively, the configuration can of course be written into
+`Gruntfile.js`.
 
 ```javascript
 // file typedoc2md.js
 module.exports = function ( grunt, options ) {
   return {
     options: {
-      "config": "./.config/typedoc/typedoc.json"        // MUST be of JSON format
+      config: "./.config/typedoc/typedoc.json"             // MUST be of JSON format
     },
     always: {
     },
     other: {
-      "config": "./.config/typedoc/other.typedoc.json", // MUST be of JSON format
-      "typedoc-plugin-markdown": false,                 // In case you explicitly may not want to create markdown ;-)
-      "plugin": [ "any", "other", "typedoc", "plugin" ]
+      options: {
+        config: "./.config/typedoc/other.typedoc.json",    // MUST be of JSON format
+        "typedoc-plugin-markdown": false                   // in case you explicitly do not want markdown ;-)
+      }
     }
   };
 };
 ```
 
-See [typedoc guide](https://typedoc.org/guides/overview/) for settings, that can be used in typedoc.json.
+```json
+{
+  "entryPoints":  [ "src/index.ts" ],
+  "out":          "./docs/api",
+  "plugin":       [ "any-other-typedoc-plugin" ]
+}
+```
+
+See the [typedoc options](https://typedoc.org/documents/Options.html) for
+the settings that can be used in the JSON file.
+
+## versioning
+
+`grunt-typedoc2md` follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the task name `typedoc2md` and its registration with
+  `grunt.loadNpmTasks( "grunt-typedoc2md" )`
+- the options `config`, `typedoc-plugin-markdown` and `dryrun` documented
+  in section [usage](#usage), together with their defaults
+- the documented behavior: how the typedoc options are read from `config`
+  and how `typedoc-plugin-markdown` is added to or removed from `plugin`
+- the supported Node.js and Grunt versions (see
+  [requirements](#requirements))
+
+Not part of the public interface:
+
+- the modules in `src/lib/` and the API documentation generated from them
+- the log messages of the task
+- the output of typedoc and typedoc-plugin-markdown: both are dependencies
+  in any version, so their output follows their own releases
+
+Changes are classified as follows:
+
+- **Major:** removing or renaming the task or an option; changing a
+  documented default or the documented behavior; restricting the versions
+  of typedoc or typedoc-plugin-markdown; raising the minimum Node.js or
+  Grunt version.
+- **Minor:** new options, additional accepted values for an option;
+  marking an option as deprecated without removing it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes in `src/lib/` and changes to build and tests that leave
+  the public interface unchanged; updates of `devDependencies`.
+- In doubt, a change is major.
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
-
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
