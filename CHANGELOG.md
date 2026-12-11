@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - `AI.md` to document the use of AI in the development of this project
+- `AGENTS.md` with the instructions for coding agents, adapted to this
+  plugin (#5)
 - GitHub workflows on Node.js 24, as in the other grunt plugins: CI runs
   `grunt test` with coverage and `grunt build`; release checks that the
   version matches the release tag and is not yet on npm, packs `build/` with
