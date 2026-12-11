@@ -60,6 +60,9 @@ All notable changes to this project will be documented in this file.
 - The typedoc test configurations set `compilerOptions.types` to an empty
   list, so type packages in `node_modules/@types` (e.g. `@types/gensync` of
   `@babel/core` 8) no longer break the test runs
+- Removed the unused `move` task configuration (`.config/grunt/move.js`)
+  and its string; `grunt dist` packs `build/` into `dist/` with
+  `npm pack --pack-destination` (#9)
 
 ### Fixed
 
