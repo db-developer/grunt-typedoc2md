@@ -33,7 +33,7 @@ const _STRINGS = {
 /**
  *  Register a multitask for typedoc2md.
  *
- *  @see    Function [registerMultiTaskTypeDoc2MD]{@link tasks/index.md#.registerMultiTaskTypeDoc2MD}
+ *  @see    Function [registerMultiTaskTypeDoc2MD]{@link module:grunt-typedoc2md/tasks.registerMultiTaskTypeDoc2MD}
  *          published by module tasks for a detailed function description.
  *
  *  @function module:grunt-typedoc2md.registerMultiTaskTypeDoc2MD
