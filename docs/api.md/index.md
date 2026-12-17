@@ -11,7 +11,7 @@
 ### grunt-typedoc2md.registerMultiTaskTypeDoc2MD(grunt)
 > Register a multitask for typedoc2md.
 
-**See**: Function [registerMultiTaskTypeDoc2MD](tasks/index.md#.registerMultiTaskTypeDoc2MD)
+**See**: Function [registerMultiTaskTypeDoc2MD](tasks/index.md#module_grunt-typedoc2md/tasks.registerMultiTaskTypeDoc2MD)
          published by module tasks for a detailed function description.  
 
 | Param | Type |

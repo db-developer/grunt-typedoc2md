@@ -29,7 +29,7 @@ const _STRINGS = { TOTYPEDOC2MDARGS: "toTypeDoc2MDArgs" };
 /**
  *  Register a multitask for typedoc2md.
  *
- *  @see    Function [toArgs]{@link typedoc2md.md#.toArgs}
+ *  @see    Function [toArgs]{@link module:grunt-typedoc2md/options/typedoc2md~toArgs}
  *          published by module typedoc2md for a detailed function description.
  *
  *  @function module:grunt-typedoc2md/options.toArgs
