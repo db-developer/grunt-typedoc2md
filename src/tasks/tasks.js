@@ -1,4 +1,12 @@
 /**
+ *  src/tasks/tasks.js: grunt-typedoc2md
+ *
+ *  Public interface: the Grunt entry point, loaded by
+ *  `grunt.loadNpmTasks()`. Registers the multi-task typedoc2md.
+ *
+ *  @module tasks
+ *
+ *//*
  *  © 2024, db-developer.
  *  Licensed under the MIT license.
  */
