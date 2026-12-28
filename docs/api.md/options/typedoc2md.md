@@ -26,7 +26,8 @@
 >  these that is set applies:
 > 
 >  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
->     count as not set;
+>     count as not set. Any other value counts as not set, too; this is
+>     deprecated, 2.0.0 rejects it (#114);
 >  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
 >     or `""` counts as not set;
 >  3. the default `false`.
@@ -36,15 +37,13 @@
 **Returns**: <code>boolean</code> - `true` for a dry run  
 **Throws**:
 
-- <code>TypeError</code> If `value` is neither `true`, `false`, `null` nor
-                       `undefined`, or if the option is not set and
-                       `DRYRUN` is neither `"true"`, `"false"` nor `""`.
-                       Strings are not accepted as option values.
+- <code>TypeError</code> If the option is not set and `DRYRUN` is neither
+                       `"true"`, `"false"` nor `""`.
 
 
 | Param | Type | Description |
 | --- | --- | --- |
-| [value] | <code>boolean</code>, <code>null</code> | the value of the option `dryrun` |
+| [value] | <code>\*</code> | the value of the option `dryrun` |
 
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md..getTaskOptions"></a>
@@ -60,7 +59,7 @@
 **Returns**: <code>Object</code> - 'typedoc2md' options for grunt task  
 **Throws**:
 
-- <code>TypeError</code> If `dryrun` or `DRYRUN` has an invalid value (see `getDryrun`)
+- <code>TypeError</code> If `DRYRUN` has an invalid value (see `getDryrun`)
 
 
 | Param | Type |
@@ -73,8 +72,8 @@
 ### grunt-typedoc2md/options/typedoc2md~toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
 > Convert grunt task specific options for 'typedoc2md' to an 
 >  array of arguments, which will be used for calling typedoc.
->  The promise is rejected if `dryrun` or the environment variable
->  `DRYRUN` has an invalid value (see `getDryrun`).
+>  The promise is rejected if the environment variable `DRYRUN` has an
+>  invalid value (see `getDryrun`).
 
 **Returns**: <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code> - { args, opts }  
 

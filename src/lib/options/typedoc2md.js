@@ -23,7 +23,6 @@ function _init_STRINGS() {
   const errormsg  = `typedoc2md.js - Function '${ toargs }': missing parameter`;
 
   return {    
-    ERROR_MSG_INVALID_DRYRUN:         "Invalid value for option 'dryrun': expected true or false, got",
     ERROR_MSG_INVALID_DRYRUN_ENV:     "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got",
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
     ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
@@ -65,27 +64,21 @@ function getOptions() {
  *  these that is set applies:
  *
  *  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
- *     count as not set;
+ *     count as not set. Any other value counts as not set, too; this is
+ *     deprecated, 2.0.0 rejects it (#114);
  *  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
  *     or `""` counts as not set;
  *  3. the default `false`.
  *
  *  `DRYRUN` is read only if the option is not set.
  *
- *  @param  {boolean|null} [value]  the value of the option `dryrun`
+ *  @param  {*} [value]   the value of the option `dryrun`
  *  @return {boolean}     `true` for a dry run
- *  @throws {TypeError}   If `value` is neither `true`, `false`, `null` nor
- *                        `undefined`, or if the option is not set and
- *                        `DRYRUN` is neither `"true"`, `"false"` nor `""`.
- *                        Strings are not accepted as option values.
+ *  @throws {TypeError}   If the option is not set and `DRYRUN` is neither
+ *                        `"true"`, `"false"` nor `""`.
  */
 function getDryrun( value ) {
-  if (( value !== undefined ) && ( value !== null )) {
-    if ( typeof value !== "boolean" ) {
-         throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_DRYRUN } ${ util.inspect( value )}` );
-    }
-    return value;
-  }
+  if ( typeof value === "boolean" ) { return value; }
 
   const env = process.env.DRYRUN;
   if (( env === undefined ) || ( env === "" )) { return getOptions().dryrun; }
@@ -106,7 +99,7 @@ function getDryrun( value ) {
  *  @param  {grunt.task}  task
  *
  *  @return {Object}      'typedoc2md' options for grunt task
- *  @throws {TypeError}   If `dryrun` or `DRYRUN` has an invalid value (see `getDryrun`)
+ *  @throws {TypeError}   If `DRYRUN` has an invalid value (see `getDryrun`)
  */
 function getTaskOptions( task ) {
   const  taskopts = task.options();
@@ -119,8 +112,8 @@ function getTaskOptions( task ) {
 /**
  *  Convert grunt task specific options for 'typedoc2md' to an 
  *  array of arguments, which will be used for calling typedoc.
- *  The promise is rejected if `dryrun` or the environment variable
- *  `DRYRUN` has an invalid value (see `getDryrun`).
+ *  The promise is rejected if the environment variable `DRYRUN` has an
+ *  invalid value (see `getDryrun`).
  *
  *  @param  {grunt}                   grunt
  *  @param  {grunt.task}              task
