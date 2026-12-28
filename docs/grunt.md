@@ -16,6 +16,8 @@ The code of grunt-typedoc2md is tested with [mocha](https://mochajs.org/ "Homepa
 Open a shell to run the tests, make sure the environment is set, cd into the forked grunt-typedoc2md directory and run: <code>grunt test</code>.
 Before the tests, the task checks for outdated devDependencies (<code>check_outdated</code>, which needs network access) and lints the code with ESLint.
 
+These tests load the sources in <code>src/lib</code>. <code>grunt test_package</code> tests the package that is published: it packs <code>build</code> into <code>dist</code>, installs the <code>.tgz</code> into an empty project in <code>src/test/tmp/package/current</code>, with the latest versions of typedoc and typedoc-plugin-markdown, and runs the plugin there through Grunt. Run <code>grunt build</code> first; the task needs network access. Its tests are located in <code>src/test/package</code>, the files of the empty project in <code>src/test/templates/package</code>. CI and the release workflow run this task.
+
 ## code coverage
 
 Run <code>grunt coverage</code> to run the tests with code coverage, without the check for outdated devDependencies. The thresholds are 100 % for lines, statements, functions and branches.

@@ -13,7 +13,8 @@ module.exports = function ( grunt, options ) {
     target: [
       GRUNTFILE,
       `${ options.CONFDIR }/**/*.js`,
-      `${ options.SRCDIR  }/**/*.js`
+      `${ options.SRCDIR  }/**/*.js`,
+      `!${ options.SRCDIR }/test/tmp/**`
     ]
   }
 };

@@ -15,6 +15,8 @@ const env = {
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
   LIBDIR:       path.join( `${ strings.SRC  }`, `${ strings.LIB }`     ),
+  PACKAGEDIR:   path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }`, `${ strings.PACKAGE }` ),
+  PKGTESTDIR:   path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.PACKAGE }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
   TASKSDIR:     path.join( `${ strings.SRC  }`, `${ strings.TASKS }`   ),
@@ -43,7 +45,7 @@ module.exports = function( grunt ) {
 
   // run coverage
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-                                          strings.NYCMOCHA ]);
+                                          `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
@@ -57,5 +59,12 @@ module.exports = function( grunt ) {
   // run test
   grunt.registerTask( strings.TEST,    [ strings.CHKOUTDATED, strings.ESLINT, strings.CLEAN,
                                          strings.MKDIR,       `${ strings.COPY }:test`,
-                                         strings.NYCMOCHA ]);
+                                         `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
+
+  // run test_package: pack build/ into dist/, install the tgz into an empty
+  // project and run the plugin there; run build first
+  grunt.registerTask( strings.TESTPACKAGE, [ strings.DIST,
+                                             `${ strings.CLEAN    }:${ strings.PACKAGE }`,
+                                             `${ strings.CALL_NPM }:${ strings.CURRENT }`,
+                                             `${ strings.NYCMOCHA }:${ strings.PACKAGE }` ]);
 };

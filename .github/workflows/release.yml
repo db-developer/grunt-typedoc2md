@@ -3,7 +3,8 @@
 # package.json does not match the release tag, or when this version is
 # already on npm. It then runs the tests (including ESLint and the
 # coverage thresholds of 100 %), the API documentation and the build,
-# packs build/ into dist/ and publishes exactly this package to npm with
+# packs build/ into dist/, tests the packed plugin in an empty project
+# (grunt test_package) and publishes exactly this package to npm with
 # the NPM_TOKEN secret.
 
 name: Release
@@ -51,8 +52,8 @@ jobs:
       - name: Build
         run: npx grunt build
 
-      - name: Pack build/ into dist/
-        run: npx grunt dist
+      - name: Pack build/ into dist/ and test the packed plugin
+        run: npx grunt test_package
 
       - name: Publish to npm
         run: |

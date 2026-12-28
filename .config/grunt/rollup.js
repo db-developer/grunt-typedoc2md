@@ -15,7 +15,9 @@ module.exports  = function ( grunt, options ) {
     options: {
       external:   [ "fs", "path" /* node packages */ ],
       format:     "cjs",
-      plugins:    function() { return [ commonjs(), terser()]; },
+      // ignoreDynamicRequires keeps the require of typedoc (getTypeDoc) in the
+      // bundle; without it, the plugin replaces the call with one that throws
+      plugins:    function() { return [ commonjs({ ignoreDynamicRequires: true }), terser()]; },
       sourcemap:  "inline"
     },
     build:  { src, dest }

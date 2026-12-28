@@ -1,0 +1,119 @@
+/**
+ *  src/test/package/90.01.package.spec.js: grunt-typedoc2md
+ *
+ *  Test of the packed plugin: 'grunt test_package' packs build/ into dist/
+ *  and installs the tgz into an empty project, src/test/tmp/package/current/.
+ *  npm adds the latest versions of typedoc and typedoc-plugin-markdown, as
+ *  for every user. This test runs the plugin there through Grunt, with the
+ *  code example of the README. It does not run with 'grunt test'.
+ *
+ *//*
+ *  Issues:
+ *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
+ *  - #91 fix: the published package cannot load TypeDoc
+ *
+ *  © 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+"use strict";
+
+const fs                     = require( "node:fs"            );
+const path                   = require( "node:path"          );
+const { spawnSync }          = require( "node:child_process" );
+const expect                 = require( "expect.js"          );
+const { name, dependencies } = require( "../../../package.json" );
+
+/**
+ *  The empty project with the installed plugin.
+ *
+ *  @type {string}
+ */
+const CWD         = path.resolve( __dirname, "../tmp/package/current" );
+
+/**
+ *  The files of the empty project: Gruntfile, typedoc options, sources.
+ *
+ *  @type {string}
+ */
+const TEMPLATEDIR = path.resolve( __dirname, "../templates/package" );
+
+/**
+ *  Runs a target of 'typedoc2md' in the empty project.
+ *
+ *  @param  {string} target the target of typedoc2md
+ *  @returns {{status: number, output: string}} exit code and output
+ */
+function runTarget( target ) {
+  const result = spawnSync( process.execPath, [ "run.js", `typedoc2md:${ target }` ], { cwd: CWD, encoding: "utf8" });
+  return { status: result.status, output: `${ result.stdout }${ result.stderr }` };
+}
+
+describe( "90.01.package.spec.js - Testing the packed plugin", function () {
+  this.timeout( 60000 );
+
+  const plugin = path.join( CWD, "node_modules", name );
+  const exists = ( file ) => fs.existsSync( path.join( CWD, file ));
+  const read   = ( file ) => fs.readFileSync( path.join( CWD, file ), "utf8" );
+
+  before( function () {
+    fs.cpSync( TEMPLATEDIR, CWD, { recursive: true });
+  });
+
+  // every test starts with a folder docs/ that contains only a file of the
+  // consumer, so any other file was written by the run of this test
+  beforeEach( function () {
+    fs.rmSync( path.join( CWD, "docs" ), { recursive: true, force: true });
+    fs.mkdirSync( path.join( CWD, "docs" ));
+    fs.writeFileSync( path.join( CWD, "docs", "own.md" ), "# own\n" );
+  });
+
+  it( "Plugin should be installed with 'tasks/tasks.js' and 'lib/index.js' (#74)", function () {
+      expect( fs.existsSync( path.join( plugin, "tasks", "tasks.js" ))).to.be( true );
+      expect( fs.existsSync( path.join( plugin, "lib",   "index.js" ))).to.be( true );
+  });
+
+  for ( const dependency of [ "grunt", ...Object.keys( dependencies )]) {
+    it( `'${ dependency }' should resolve inside the empty project (#74)`, function () {
+        const file = require.resolve( dependency, { paths: [ plugin ]});
+        expect( file.startsWith( path.join( CWD, "node_modules", dependency ) + path.sep )).to.be( true );
+    });
+  }
+
+  it( "Target 'always' of the README should write Markdown with a list of all modules (#91)", function () {
+      const result = runTarget( "always" );
+      expect( result.output ).not.to.contain( "missing dependency" );
+      expect( result.status ).to.be( 0 );
+      expect( read( "docs/api/README.md" )).to.contain( "[consumer](consumer/README.md)" );
+      expect( read( "docs/api/README.md" )).to.contain( "[consumer/helper](consumer/helper/README.md)" );
+      expect( exists( "docs/api/index.html" )).to.be( false );
+  });
+  it( "Target 'other' of the README should write HTML (#91)", function () {
+      const result = runTarget( "other" );
+      expect( result.status ).to.be( 0 );
+      expect( exists( "docs/html/index.html" )).to.be( true  );
+      expect( exists( "docs/html/README.md"  )).to.be( false );
+  });
+  it( "Target 'dryrun' should log the typedoc options and write nothing (#91)", function () {
+      const result = runTarget( "dryrun" );
+      expect( result.status ).to.be( 0 );
+      expect( result.output ).to.contain( "Will execute: typedoc with config" );
+      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+  });
+  it( "Target 'unreadable' should fail with the reason and keep the folder docs/ (#92)", function () {
+      const result = runTarget( "unreadable" );
+      expect( result.status ).not.to.be( 0 );
+      expect( result.output ).to.contain( "error reading config './.config/typedoc/does-not-exist.json'" );
+      expect( result.output ).to.contain( "Missing property 'out' in the typedoc options." );
+      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+  });
+  it( "Target 'missing' should fail with the message of Grunt (#74)", function () {
+      const result = runTarget( "missing" );
+      expect( result.status ).not.to.be( 0 );
+      expect( result.output ).to.contain( "Required config property \"typedoc2md.missing\" missing" );
+  });
+});

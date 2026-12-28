@@ -1,0 +1,6 @@
+{
+  "entryPoints":  [ "src/index.ts", "src/helper.ts" ],
+  "out":          "./docs/api",
+  "readme":       "none",
+  "compilerOptions": { "types": [] }
+}
