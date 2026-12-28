@@ -50,6 +50,11 @@
 
 ### grunt-typedoc2md/tasks/typedoc2md~executeTypeDoc2MD(grunt, task, obj)
 > Return a promise for executing
+> 
+>  typedoc writes its default output: Markdown if the markdown plugin is
+>  loaded, else HTML. The promise is rejected if the typedoc options do not
+>  name the folder 'out': typedoc would use its default './docs' and remove
+>  this folder before writing.
 
 
 | Param | Type | Description |

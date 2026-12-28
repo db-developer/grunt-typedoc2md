@@ -25,6 +25,13 @@ All notable changes to this project will be documented in this file.
 
 - No changes yet
 
+### Fixed
+
+- The task writes Markdown again if `typedoc-plugin-markdown` is `true`;
+  with current versions of typedoc it wrote HTML (#92)
+- The task fails with a clear message if the typedoc options do not name
+  the folder `out` (#92)
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

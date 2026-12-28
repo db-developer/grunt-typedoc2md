@@ -79,7 +79,7 @@ target; a target's `options` override those of the task.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `config` | `false` | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON; if it cannot be read, the task logs an error and runs typedoc without these options. typedoc writes its output to the folder named in `out`. |
+| `config` | `false` | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output folder in `out`; the task fails if the file cannot be read or `out` is missing. **typedoc removes the folder `out` before it writes its output**, so use a folder that contains nothing else. |
 | `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
 | `dryrun` | `false` | `true` only logs the typedoc options that would be used and does not run typedoc. |
 

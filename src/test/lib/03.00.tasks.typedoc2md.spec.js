@@ -1,6 +1,7 @@
 /**
  *  © 2024, slashtasks.org.
  */
+const fs        = require( "node:fs"     );
 const expect    = require( "expect.js"   );
 const constants = require( "./00.00.constants" );
 
@@ -229,56 +230,59 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                             .catch(( error ) => { done( error )});
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (4)", ( done ) => {
+    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected without 'out' (4)", ( done ) => {
         const config  = false;
-        // typedoc words the argument name differently between versions ("paths[0]", "path")
-        const errmsg  = /^The ".+" argument must be of type string\. Received undefined$/;
+        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
         expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
                                     // console.log( error );
-                                    expect( error ).to.be.a( TypeError );
-                                    expect( error.message ).to.match( errmsg );
+                                    expect( error ).to.be.an( Error );
+                                    expect( error.message ).to.be( errmsg );
                                     done();
                              })
                             .catch(( error ) => { done( error )});
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (5)", ( done ) => {
-        const config  = ".config/typedoc/typedoc.json";
-        expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
-                            .then((  value ) => { done()})
-                            .catch(( error ) => { done( error )});
-                     }).not.to.throwException();
-    }).timeout( 40000 );
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (6)", ( done ) => {
-        const config  = ".config/typedoc/typedoc.json";
-        expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
-                            .then((  value ) => { done()})
-                            .catch(( error ) => { done( error )});
-                     }).not.to.throwException();
-    }).timeout( 40000 );
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (7)", ( done ) => {
-        const config  = ".config/typedoc/other.1.typedoc.json";
-        expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
-                            .then((  value ) => { done()})
-                            .catch(( error ) => { done( error )});
-                     }).not.to.throwException();
-    }).timeout( 40000 );
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (8)", ( done ) => {
-        const config  = ".config/typedoc/other.1.typedoc.json";
-        expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
-                            .then((  value ) => { done()})
-                            .catch(( error ) => { done( error )});
-                     }).not.to.throwException();
-    }).timeout( 40000 );
-    it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected (9)", ( done ) => {
-        const config  = ".config/typedoc/other.2.typedoc.json";
-        expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": true })
-                            .then((  value ) => { done()})
-                            .catch(( error ) => { done( error )});
-                     }).not.to.throwException();
-    }).timeout( 40000 );
+    for ( const out of [ null, undefined, "" ]) {
+      it( `should get rejected before typedoc runs, if 'out' of the typedoc options is ${ JSON.stringify( out )} (#92)`, ( done ) => {
+          const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
+          const grunt  = { file:    { readJSON: () => ({ entryPoints: [ "src/test/templates/index.ts" ], out })},
+                           verbose: { ok: () => {}}};
+          expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                              .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                                    ( error ) => {
+                                      expect( error ).to.be.an( Error );
+                                      expect( error.message ).to.be( errmsg );
+                                      done();
+                               })
+                              .catch(( error ) => { done( error )});
+                       }).not.to.throwException();
+      });
+    }
+
+    // typedoc removes the folder 'out' before it writes, so the files found
+    // afterwards were written by the run of the test
+    const OUT  = "dist/testdocs";
+    const RUNS = [
+      { config: "typedoc.json",         enabled: true,  file: "README.md",  other: "index.html" },
+      { config: "typedoc.json",         enabled: false, file: "index.html", other: "README.md"  },
+      { config: "other.1.typedoc.json", enabled: true,  file: "README.md",  other: "index.html" },
+      { config: "other.1.typedoc.json", enabled: false, file: "index.html", other: "README.md"  },
+      { config: "other.2.typedoc.json", enabled: true,  file: "README.md",  other: "index.html" }
+    ];
+    for ( const { config, enabled, file, other } of RUNS ) {
+      it( `should write '${ file }' with '${ config }' and 'typedoc-plugin-markdown: ${ enabled }' (#92)`, ( done ) => {
+          expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config: `.config/typedoc/${ config }`, "typedoc-plugin-markdown": enabled })
+                              .then((  value ) => {
+                                expect( fs.existsSync( `${ OUT }/${ file  }` )).to.be( true  );
+                                expect( fs.existsSync( `${ OUT }/${ other }` )).to.be( false );
+                                done();
+                               })
+                              .catch(( error ) => { done( error )});
+                       }).not.to.throwException();
+      }).timeout( 40000 );
+    }
   });
   describe( "Testing function 'runTaskTypeDoc2MD' of module 'typedoc2md'", () => {
     it( "should be callable without parameters but get rejected", ( done ) => {
@@ -308,13 +312,13 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                      }).not.to.throwException();
     });
     it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} but get rejected", ( done ) => {
-        const errmsg = "The \"path\" argument must be of type string. Received undefined";
+        const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
         expect(() => { tasks.runTaskTypeDoc2MD( env.grunt, env.task )
                             .then(( value ) => { done( new Error( "Should be rejected!" ))},
                                   ( error ) => {
                                     // console.log( message );
-                                    expect( error ).to.be.an( TypeError );
-                                    expect( error.message === errmsg ).to.be.ok();
+                                    expect( error ).to.be.an( Error );
+                                    expect( error.message ).to.be( errmsg );
                                     done();
                              })
                             .catch(( error ) => { /* console.error( error ); */ done( error ); });
