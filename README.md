@@ -195,4 +195,14 @@ part of the public interface, a minor release marks it as deprecated, in
 this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
 Issues for a breaking change carry the label `breaking`.
 
+Deprecated at the moment:
+
+- `typedoc` and `typedoc-plugin-markdown` as dependencies of this plugin:
+  with version 2.0.0 they become peer dependencies, so your project chooses
+  their versions. You can add both to your `devDependencies` today
+- Grunt versions before 1.3.0: version 2.0.0 requires Grunt 1.3.0 or later
+- values of the option `typedoc-plugin-markdown` other than `true` and
+  `false`: they have the effect of `false`; from version 2.0.0 on, the task
+  fails
+
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
