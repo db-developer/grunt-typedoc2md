@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [grunt-typedoc2md](api.md/index.md#module_grunt-typedoc2md)
