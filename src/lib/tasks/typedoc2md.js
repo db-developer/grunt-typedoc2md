@@ -32,6 +32,7 @@ function _init_STRINGS() {
   return {
     ERROR_MSG_MISSING_OBJ:          `${ executetypedoc2md }: ${ missingproperty } 'obj'.`,
     ERROR_MSG_MISSING_CONFIG:       `${ executetypedoc2md }: ${ missingproperty } 'obj.config'.`,
+    ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options.`,
     ERROR_MSG_MISSING_PLUGIN:       `${ executetypedoc2md }: ${ missingproperty } 'obj.typedoc-plugin-markdown'.`,
     EXECUTETYPEDOC2MD:              `${ executetypedoc2md }`,
     GETTYPEDOC:                     "getTypeDoc",
@@ -110,6 +111,11 @@ function setMarkdownPlugin( config, enabled ) {
 /**
  *  Return a promise for executing
  *
+ *  typedoc writes its default output: Markdown if the markdown plugin is
+ *  loaded, else HTML. The promise is rejected if the typedoc options do not
+ *  name the folder 'out': typedoc would use its default './docs' and remove
+ *  this folder before writing.
+ *
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
  *  @param  {grunt.task}  task  the current task
  *  @param  {Object}      obj   wrapper for options and arguments.
@@ -137,13 +143,15 @@ function executeTypeDoc2MD( grunt, task, obj ) {
         }
         else grunt.verbose.ok( logmsg );
 
+        if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT )}
+
         setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
-        typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
+        return typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
           return app.convert().then(( project ) => {
-            return app.generateDocs( project, config.out );
+            return app.generateOutputs( project );
           });
-        }).then(( obj ) => { resolve( obj )}, ( error ) => { reject( error )});        
+        }).then(( obj ) => { resolve( obj )});
       }).catch(( error ) => { reject( error )}); 
     }
     catch( error ) { reject( error )}

@@ -83,7 +83,7 @@ Node.js 24 or later is required.
 ## Knowledge Expansion & Persistent Memory
 
 - The task calls the typedoc API (`Application.bootstrapWithPlugins`,
-  `app.convert`, `app.generateDocs`). Check names, signatures and options in
+  `app.convert`, `app.generateOutputs`). Check names, signatures and options in
   the installed package (`node_modules/typedoc/`,
   `node_modules/typedoc-plugin-markdown/`) and at `https://typedoc.org`. To
   debug typedoc runs, reproduce them with `bootstrapWithPlugins` in a
