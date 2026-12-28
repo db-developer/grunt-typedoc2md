@@ -15,13 +15,9 @@ This guide assumes, that you are familiar with the use of [git](https://git-scm.
 The code of grunt-typedoc2md is tested with [mocha](https://mochajs.org/ "Homepage of mocha") and [expect.js](https://github.com/Automattic/expect.js); [nyc](https://istanbul.js.org/ "Homepage of istanbul") measures the code coverage in the same run. The tests are located in the directory <code>src/test/lib</code>, the TypeScript sources they document in <code>src/test/templates</code>.
 Open a shell to run the tests, make sure the environment is set, cd into the forked grunt-typedoc2md directory and run: <code>grunt test</code>.
 Before the tests, the task checks for outdated devDependencies (<code>check_outdated</code>, which needs network access) and lints the code with ESLint.
+<code>grunt test</code> is the one test run, with lint and coverage: there is no task that runs the tests in <code>src/test/lib</code> without one of them. The coverage thresholds are 100 % for lines, statements, functions and branches, for each file. The report is written to the directory <code>dist/coverage</code>.
 
 These tests load the sources in <code>src/lib</code>. <code>grunt test_package</code> tests the package that is published: it packs <code>build</code> into <code>dist</code>, installs the <code>.tgz</code> into an empty project in <code>src/test/tmp/package/current</code>, with the latest versions of typedoc and typedoc-plugin-markdown, and runs the plugin there through Grunt. Run <code>grunt build</code> first; the task needs network access. Its tests are located in <code>src/test/package</code>, the files of the empty project in <code>src/test/templates/package</code>. CI and the release workflow run this task.
-
-## code coverage
-
-Run <code>grunt coverage</code> to run the tests with code coverage, without the check for outdated devDependencies. The thresholds are 100 % for lines, statements, functions and branches.
-The results of a code coverage run are located in the directory <code>dist/coverage</code>.
 
 ## api docs
 
@@ -40,7 +36,6 @@ All grunt tasks can be run by npm. See the <code>scripts</code> section of <code
 
 - <code>npm run all</code> for a complete run of <code>grunt all</code> (tests, api docs, build and package).
 - <code>npm run build</code> for building the package into <code>build</code>.
-- <code>npm run coverage</code> for running code coverage.
 - <code>npm run docs</code> for generating the api docs.
 - <code>npm run test</code> for running tests.
 

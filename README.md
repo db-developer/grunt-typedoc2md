@@ -25,7 +25,7 @@ during a Grunt build.
   - [Versioning](#versioning)
 - Developers
   - [Testing grunt-typedoc2md](docs/grunt.md#testing)
-  - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#code-coverage)
+  - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#testing)
   - [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
   - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
