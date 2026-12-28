@@ -27,6 +27,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- The published package loads typedoc; before, every run failed with
+  `missing dependency 'typedoc'` (#91)
 - The task writes Markdown again if `typedoc-plugin-markdown` is `true`;
   with current versions of typedoc it wrote HTML (#92)
 - The task fails with a clear message if the typedoc options do not name

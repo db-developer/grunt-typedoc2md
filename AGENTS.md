@@ -33,17 +33,21 @@ typedoc options.
   `src/test/templates/index.ts` as entry point and write to
   `dist/testdocs/`; they set `compilerOptions.types` to an empty list,
   because type errors in unrelated `@types` packages break the typedoc run.
+  The tests of the packed plugin live in `src/test/package/`, the files of
+  their empty project in `src/test/templates/package/` (see `test_package`
+  under "Commands").
 - `.config/grunt/typedoc2md.js` is a test configuration: the test helper
   `src/test/lib/00.00.constants.js` registers its own `typedoc2md` task and
   runs it with this configuration (target `always`) to get a real Grunt
   task object. Do not change it.
 - Rollup bundles `src/lib/index.js` into `build/lib/index.js` (CommonJS,
   minified, inline source map; `fs` and `path` stay external, typedoc is
-  loaded at runtime with `require`). `src/tasks/*.js` is copied into
-  `build/tasks/`, together with the root Markdown files, `LICENSE` and
-  `docs/`. `grunt-jsonfile` writes `build/package.json` from the root
-  `package.json` without `scripts`, `devDependencies` and
-  `peerDependencies`.
+  loaded at runtime with `require`; `ignoreDynamicRequires` in
+  `.config/grunt/rollup.js` keeps this call in the bundle).
+  `src/tasks/*.js` is copied into `build/tasks/`, together with the root
+  Markdown files, `LICENSE` and `docs/`. `grunt-jsonfile` writes
+  `build/package.json` from the root `package.json` without `scripts`,
+  `devDependencies` and `peerDependencies`.
 - Instead of the base rule: the package still contains `AGENTS.md` and
   `docs/` (see `files` in `package.json`).
 - The runtime dependencies are `typedoc` and `typedoc-plugin-markdown`, in
@@ -62,8 +66,8 @@ Node.js 24 or later is required.
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir` (`build/`,
   `dist/`, `src/test/tmp/`), `copy:test`, then `nyc_mocha` on
-  `src/test/**/*.spec.js`; the thresholds apply per file. The typedoc tests
-  take several seconds each.
+  `src/test/lib/**/*.spec.js`; the thresholds apply per file. The typedoc
+  tests take several seconds each.
 - `npx grunt coverage`: the same chain without `check_outdated` and without
   `copy:test`.
 - `npx grunt build`: ESLint, cleans `build/`, `mkdir`, copies, `jsonfile`
@@ -73,6 +77,10 @@ Node.js 24 or later is required.
 - `npx grunt dist`: `clean:dist` removes `dist/*.tgz`, then `call_npm:pack`
   runs `npm pack ./build --pack-destination ./dist`. Run `build` first: it
   creates `dist/`, which `npm pack` does not create.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the latest
+  typedoc and typedoc-plugin-markdown into `src/test/tmp/package/current/`
+  and runs the tests in `src/test/package/` there. Run `build` first. It
+  needs network access. The CI and the release workflow run it.
 
 ## Testing Guidelines
 
