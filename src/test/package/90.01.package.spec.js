@@ -12,6 +12,7 @@
  *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
  *  - #91 fix: the published package cannot load TypeDoc
  *  - #99 docs: explain how to get an overview of all modules
+ *  - #100 fix: the task succeeds although typedoc reports errors
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -126,6 +127,13 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       expect( result.status ).not.to.be( 0 );
       expect( result.output ).to.contain( "error reading config './.config/typedoc/does-not-exist.json'" );
       expect( result.output ).to.contain( "Missing property 'out' in the typedoc options." );
+      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+  });
+  it( "Target 'broken' should fail with the error of typedoc and keep the folder docs/ (#100)", function () {
+      const result = runTarget( "broken" );
+      expect( result.status ).not.to.be( 0 );
+      expect( result.output ).to.contain( "TS2322" );
+      expect( result.output ).to.contain( "executeTypeDoc2MD: typedoc reported errors." );
       expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
   });
   it( "Target 'missing' should fail with the message of Grunt (#74)", function () {
