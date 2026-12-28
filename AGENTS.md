@@ -18,8 +18,9 @@ file with typedoc options, read with `grunt.file.readJSON`),
 `typedoc-plugin-markdown` (`true` adds the markdown plugin to the list
 `plugin` of the typedoc options, any other value removes it;
 `setMarkdownPlugin`) and `dryrun` (only log the typedoc options). The task
-reads them with `this.options()` only; typedoc writes to `out` of the
-typedoc options.
+reads them with `this.options()` only; if `dryrun` is not set, the
+environment variable `DRYRUN` decides (`getDryrun`). typedoc writes to
+`out` of the typedoc options.
 
 - It is published to npm as `grunt-typedoc2md`. Consuming projects load it
   with `grunt.loadNpmTasks()`.

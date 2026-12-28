@@ -81,7 +81,7 @@ target; a target's `options` override those of the task.
 | --- | --- | --- |
 | `config` | `false` | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output folder in `out`; the task fails if the file cannot be read or `out` is missing. **typedoc removes the folder `out` before it writes its output**, so use a folder that contains nothing else. |
 | `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
-| `dryrun` | `false` | `true` only logs the typedoc options that would be used and does not run typedoc. |
+| `dryrun` | `DRYRUN`, else `false` | `true` only logs the typedoc options that would be used and does not run typedoc, see [dry run](#dry-run). |
 
 The task fails if typedoc reports an error, for example a type error in the
 sources, an unknown typedoc option or an output that cannot be written
@@ -126,6 +126,55 @@ module.exports = function ( grunt, options ) {
 See the [typedoc options](https://typedoc.org/documents/Options.html) for
 the settings that can be used in the JSON file.
 
+### dry run
+
+A dry run only logs the typedoc options; typedoc does not run, and nothing
+is written. The first of these that is set applies:
+
+1. the option `dryrun`,
+2. the environment variable `DRYRUN`,
+3. the default `false`.
+
+| Value of the option `dryrun` | Result |
+| --- | --- |
+| `true` | dry run |
+| `false` | typedoc runs, also if `DRYRUN` is `"true"` |
+| not set, `undefined`, `null` | `DRYRUN` decides |
+| any other value (also `"true"` and `"false"`) | [deprecated](#versioning): `DRYRUN` decides; from version 2.0.0 on, the task fails |
+
+| Value of the environment variable `DRYRUN` | Result |
+| --- | --- |
+| `"true"` | dry run |
+| `"false"` | typedoc runs |
+| not set, `""` | the default `false`: typedoc runs |
+| any other value (`"1"`, `"yes"`, `"TRUE"`) | the task fails with `Invalid value for environment variable 'DRYRUN': expected "true" or "false", got <value>` |
+
+`DRYRUN` is read only if the option is not set. The variable is meant for
+all db-developer Grunt plugins with a `dryrun` option, so that one
+variable sends all of them into a dry run without a change to the
+Gruntfile:
+
+```bash
+DRYRUN=true grunt typedoc2md
+```
+
+A target that must always run sets the option, which wins over the
+variable:
+
+```javascript
+nodryrun: { options: { dryrun: false }}   // runs typedoc, also with DRYRUN=true
+```
+
+The task reads `DRYRUN` since version 1.1.0. If your environment already
+sets `DRYRUN` for another tool, the task now runs dry (`"true"`) or fails
+(any value but `"true"`, `"false"` and `""`). Set the option `dryrun` in
+the targets, or empty the variable for the Grunt run, which counts as not
+set:
+
+```bash
+DRYRUN= grunt typedoc2md
+```
+
 ### overview of all modules
 
 typedoc lists modules only if there are several entry points; with a single
@@ -160,7 +209,8 @@ The public interface of the plugin is:
 - the task name `typedoc2md` and its registration with
   `grunt.loadNpmTasks( "grunt-typedoc2md" )`
 - the options `config`, `typedoc-plugin-markdown` and `dryrun` documented
-  in section [usage](#usage), together with their defaults
+  in section [usage](#usage), together with their defaults, and the
+  environment variable `DRYRUN` (see [dry run](#dry-run))
 - the documented behavior: how the typedoc options are read from `config`
   and how `typedoc-plugin-markdown` is added to or removed from `plugin`,
   and that the task fails if typedoc reports an error
@@ -177,13 +227,17 @@ Not part of the public interface:
 Changes are classified as follows:
 
 - **Major:** removing or renaming the task or an option; changing a
-  documented default or the documented behavior; restricting the versions
-  of typedoc or typedoc-plugin-markdown; raising the minimum Node.js or
-  Grunt version.
+  documented default or the documented behavior, except for a shared
+  environment variable (see Minor); restricting the versions of typedoc
+  or typedoc-plugin-markdown; raising the minimum Node.js or Grunt
+  version.
 - **Minor:** new options, additional accepted values for an option;
-  marking an option as deprecated without removing it; bug fixes that
-  restore documented behavior but can make a run fail that succeeded by
-  mistake before; the CHANGELOG names them.
+  marking an option as deprecated without removing it; reading an
+  environment variable that all db-developer Grunt plugins share, such as
+  `DRYRUN` (see [dry run](#dry-run)), although an environment that already
+  sets it for another purpose has to change it; bug fixes that restore
+  documented behavior but can make a run fail that succeeded by mistake
+  before; the CHANGELOG names them.
 - **Patch:** bug fixes that restore documented behavior, unless they can
   make a passing run fail (see Minor); documentation; internal changes in
   `src/lib/` and changes to build and tests that leave the public
@@ -204,5 +258,7 @@ Deprecated at the moment:
 - values of the option `typedoc-plugin-markdown` other than `true` and
   `false`: they have the effect of `false`; from version 2.0.0 on, the task
   fails
+- values of the option `dryrun` other than `true` and `false`: they count as
+  not set; from version 2.0.0 on, the task fails
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
