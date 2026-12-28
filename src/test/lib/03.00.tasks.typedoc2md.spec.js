@@ -290,6 +290,68 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                        }).not.to.throwException();
       }).timeout( 40000 );
     }
+
+    // the task fails if typedoc reports an error; errors before the output is
+    // written keep the folder 'out' as it is
+    const TMP    = "src/test/tmp";
+    const ERRORS = [
+      { title: "a type error in the source",      options: { entryPoints: [ `${ TMP }/broken.ts` ]}},
+      { title: "an entry point without a file",   options: { entryPoints: [ `${ TMP }/no-such-file.ts` ]}},
+      { title: "an unknown typedoc option",       options: { entryPoints: [ `${ TMP }/index.ts` ], nosuchoption: true }},
+      { title: "a plugin that cannot be loaded",  options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ "no-such-plugin" ]}}
+    ];
+    /** Returns a stub of grunt, whose 'readJSON' returns the typedoc options. */
+    function getGrunt( options ) {
+      return { file:    { readJSON: () => ({ compilerOptions: { types: [] }, ...options })},
+               verbose: { ok: () => {}}};
+    }
+    for ( const { title, options } of ERRORS ) {
+      it( `should get rejected and keep the folder 'out', if typedoc reports ${ title } (#100)`, ( done ) => {
+          const out    = `${ TMP }/errors`;
+          const errmsg = "executeTypeDoc2MD: typedoc reported errors.";
+          fs.mkdirSync( out, { recursive: true });
+          fs.writeFileSync( `${ out }/own.md`, "# own\n" );
+          expect(() => { tasks.executeTypeDoc2MD( getGrunt({ ...options, out }), undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                              .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                                    ( error ) => {
+                                      expect( error ).to.be.an( Error );
+                                      expect( error.message ).to.be( errmsg );
+                                      expect( fs.readdirSync( out )).to.eql([ "own.md" ]);
+                                      done();
+                               })
+                              .catch(( error ) => { done( error )});
+                       }).not.to.throwException();
+      }).timeout( 40000 );
+    }
+    it( "should get rejected, if typedoc cannot write the output (#100)", ( done ) => {
+        const errmsg = "executeTypeDoc2MD: typedoc reported errors.";
+        const grunt  = getGrunt({ entryPoints: [ `${ TMP }/index.ts` ], out: `${ TMP }/index.ts/file-not-folder` });
+        expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                            .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                                  ( error ) => {
+                                    expect( error ).to.be.an( Error );
+                                    expect( error.message ).to.be( errmsg );
+                                    done();
+                             })
+                            .catch(( error ) => { done( error )});
+                     }).not.to.throwException();
+    }).timeout( 40000 );
+    it( "should resolve and write the output, if typedoc reports only a warning (#100)", ( done ) => {
+        const out      = `${ TMP }/warnings`;
+        const grunt    = getGrunt({ entryPoints: [ `${ TMP }/warning.ts` ], out });
+        const warn     = console.warn;
+        const warnings = [];
+        console.warn   = ( message ) => { warnings.push( message )};
+        expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                            .finally(() => { console.warn = warn })
+                            .then((  value ) => {
+                              expect( warnings.join( "\n" )).to.contain( "missing" );
+                              expect( fs.existsSync( `${ out }/README.md` )).to.be( true );
+                              done();
+                             })
+                            .catch(( error ) => { done( error )});
+                     }).not.to.throwException();
+    }).timeout( 40000 );
   });
   describe( "Testing function 'runTaskTypeDoc2MD' of module 'typedoc2md'", () => {
     it( "should be callable without parameters but get rejected", ( done ) => {

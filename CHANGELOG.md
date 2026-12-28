@@ -18,6 +18,30 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [1.1.0] - \<date\>
+
+### Changed
+
+- The README, section "versioning", states that a breaking change is
+  announced: a minor release marks it as deprecated before a major release
+  makes it (#83)
+
+### Deprecated
+
+- `typedoc` and `typedoc-plugin-markdown` as dependencies of this package:
+  they become peer dependencies with 2.0.0, so your project chooses their
+  versions (#66)
+- Grunt versions before 1.3.0: 2.0.0 requires Grunt 1.3.0 or later (#66)
+- Values of the option `typedoc-plugin-markdown` other than `true` and
+  `false`: they still have the effect of `false`; from 2.0.0 on, the task
+  fails (#114)
+
+### Fixed
+
+- The task fails if typedoc reports an error, for example a type error in
+  the sources; before, it ended successfully although the documentation was
+  missing or incomplete. Builds that succeeded by mistake fail now (#100)
+
 ## [1.0.1] - 2026-12-28
 
 ### Added

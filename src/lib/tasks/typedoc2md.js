@@ -34,6 +34,7 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_CONFIG:       `${ executetypedoc2md }: ${ missingproperty } 'obj.config'.`,
     ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options.`,
     ERROR_MSG_MISSING_PLUGIN:       `${ executetypedoc2md }: ${ missingproperty } 'obj.typedoc-plugin-markdown'.`,
+    ERROR_MSG_TYPEDOC_ERRORS:       `${ executetypedoc2md }: typedoc reported errors.`,
     EXECUTETYPEDOC2MD:              `${ executetypedoc2md }`,
     GETTYPEDOC:                     "getTypeDoc",
     PACKAGE:                        "typedoc",
@@ -116,6 +117,11 @@ function setMarkdownPlugin( config, enabled ) {
  *  name the folder 'out': typedoc would use its default './docs' and remove
  *  this folder before writing.
  *
+ *  It is also rejected if typedoc has logged an error; warnings do not change
+ *  the result. typedoc itself only logs its errors, so they are checked after
+ *  every step. Errors found before the output is written keep the folder 'out'
+ *  as it is.
+ *
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
  *  @param  {grunt.task}  task  the current task
  *  @param  {Object}      obj   wrapper for options and arguments.
@@ -148,9 +154,15 @@ function executeTypeDoc2MD( grunt, task, obj ) {
         setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
         return typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
+          const check = ( ok ) => {
+            if (( ! ok ) || app.logger.hasErrors()) { throw new Error( _STRINGS.ERROR_MSG_TYPEDOC_ERRORS )}
+          };
+
+          check( true );                                        // typedoc options, plugins
           return app.convert().then(( project ) => {
+            check( project );                                   // sources: no project on errors
             return app.generateOutputs( project );
-          });
+          }).then(( result ) => { check( true ); return result });  // output
         }).then(( obj ) => { resolve( obj )});
       }).catch(( error ) => { reject( error )}); 
     }
