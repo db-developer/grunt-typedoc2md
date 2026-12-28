@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file.
 
 - The package has the keyword `gruntplugin`, so it is found among the Grunt
   plugins on npm (#84)
+- `package.json` names the maintainer as `author`, as a string without
+  `url`; `homepage` is `https://www.slashlib.org/grunt-typedoc2md`, as in
+  all db-developer Grunt plugins (#72)
 
 ### Fixed
 

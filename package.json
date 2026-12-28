@@ -2,11 +2,7 @@
   "name": "grunt-typedoc2md",
   "version": "1.0.0",
   "description": "convert typedoc to markdown",
-  "author": {
-    "name": "Dirk Brenckmann",
-    "email": "db.developer@gmx.de",
-    "url": "https://www.slashlib.org/"
-  },
+  "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "license": "MIT",
   "engineStrict": true,
   "engines": {
@@ -41,7 +37,7 @@
   "bugs": {
     "url": "https://github.com/db-developer/grunt-typedoc2md/issues"
   },
-  "homepage": "https://www.slashlib.org/",
+  "homepage": "https://www.slashlib.org/grunt-typedoc2md",
   "dependencies": {
     "typedoc": "*",
     "typedoc-plugin-markdown": "*"
