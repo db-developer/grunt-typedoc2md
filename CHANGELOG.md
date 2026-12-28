@@ -23,7 +23,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- No changes yet
+- The package has the keyword `gruntplugin`, so it is found among the Grunt
+  plugins on npm (#84)
 
 ### Fixed
 
