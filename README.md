@@ -23,6 +23,7 @@ during a Grunt build.
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
   - [Versioning](#versioning)
+  - [Roadmap: goal, planned releases, known limits and ideas](docs/roadmap.md)
 - Developers
   - [Testing grunt-typedoc2md](docs/grunt.md#testing)
   - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#testing)
