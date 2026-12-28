@@ -11,6 +11,7 @@
  *  Issues:
  *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
  *  - #91 fix: the published package cannot load TypeDoc
+ *  - #99 docs: explain how to get an overview of all modules
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -97,6 +98,22 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       expect( result.status ).to.be( 0 );
       expect( exists( "docs/html/index.html" )).to.be( true  );
       expect( exists( "docs/html/README.md"  )).to.be( false );
+  });
+  it( "Target 'overview' should write the README of the project and the list of all modules to the start page (#99)", function () {
+      const result = runTarget( "overview" );
+      expect( result.status ).to.be( 0 );
+      expect( read( "docs/overview/README.md" )).to.contain( "The README of the consumer." );
+      expect( read( "docs/overview/README.md" )).to.contain( "[consumer](consumer/README.md)" );
+      expect( read( "docs/overview/README.md" )).to.contain( "[consumer/helper](consumer/helper/README.md)" );
+      expect( exists( "docs/overview/modules.md" )).to.be( false );
+  });
+  it( "Target 'separate' should write the list of all modules to 'modules.md' without a link on the start page (#99)", function () {
+      const result = runTarget( "separate" );
+      expect( result.status ).to.be( 0 );
+      expect( read( "docs/separate/modules.md" )).to.contain( "[consumer](consumer/README.md)" );
+      expect( read( "docs/separate/modules.md" )).to.contain( "[consumer/helper](consumer/helper/README.md)" );
+      expect( read( "docs/separate/README.md"  )).to.contain( "The README of the consumer." );
+      expect( read( "docs/separate/README.md"  )).not.to.contain( "modules.md" );
   });
   it( "Target 'dryrun' should log the typedoc options and write nothing (#91)", function () {
       const result = runTarget( "dryrun" );

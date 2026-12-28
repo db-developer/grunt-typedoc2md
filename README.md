@@ -120,6 +120,31 @@ module.exports = function ( grunt, options ) {
 See the [typedoc options](https://typedoc.org/documents/Options.html) for
 the settings that can be used in the JSON file.
 
+### overview of all modules
+
+typedoc lists modules only if there are several entry points; with a single
+entry point it lists the exports of that file instead. Name the files in
+`entryPoints`, or name a folder and set `"entryPointStrategy": "expand"`
+(this needs a `tsconfig.json` that includes the files):
+
+```json
+{
+  "entryPoints":  [ "src/index.ts", "src/helper.ts" ],
+  "out":          "./docs/overview",
+  "mergeReadme":  true
+}
+```
+
+Two options decide where the list of modules is written in the folder `out`:
+
+| Option | List of modules |
+| --- | --- |
+| `"mergeReadme": true` | in the start page `README.md`, after the README of the project |
+| `"readme": "none"` | in the start page `README.md`, without the README of the project |
+| neither | in `modules.md`; the start page `README.md` contains only the README of the project and does not link the list |
+
+`mergeReadme` is an option of `typedoc-plugin-markdown`.
+
 ## versioning
 
 `grunt-typedoc2md` follows [Semantic Versioning](https://semver.org/).
