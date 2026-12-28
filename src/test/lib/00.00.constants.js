@@ -16,6 +16,6 @@ const promise = new Promise(( resolve, reject ) => {
 // FUTURE: find a way to pass in some other config
 grunt.tasks([ name ], undefined, () => {/* pass 'done' to avoid exit */});
 
-const errmsg = "custom error in 0.0.constants.js";
+const errmsg = "custom error in 00.00.constants.js";
 module.exports.env = promise.then((  obj  ) => { return obj },
                                   ( error ) => { grunt.fail.warn( errmsg )});
