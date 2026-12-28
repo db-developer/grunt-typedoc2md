@@ -1,5 +1,5 @@
 // The example of the README and further targets: a dry run, typedoc options
-// that cannot be read, and the list of all modules with and without the
+// that cannot be read, a source with a type error, and the list of all modules with and without the
 // typedoc option "mergeReadme".
 "use strict";
 
@@ -9,6 +9,7 @@ module.exports = function ( grunt ) {
       ...require( "./typedoc2md.js" )( grunt ),
       dryrun:     { options: { dryrun: true }},
       unreadable: { options: { config: "./.config/typedoc/does-not-exist.json" }},
+      broken:     { options: { config: "./.config/typedoc/broken.typedoc.json" }},
       overview:   { options: { config: "./.config/typedoc/overview.typedoc.json" }},
       separate:   { options: { config: "./.config/typedoc/separate.typedoc.json" }}
     }
