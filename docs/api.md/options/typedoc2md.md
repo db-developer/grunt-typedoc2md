@@ -7,6 +7,7 @@
 
 * [grunt-typedoc2md/options/typedoc2md](#module_grunt-typedoc2md/options/typedoc2md)
     * [~getOptions()](#module_grunt-typedoc2md/options/typedoc2md..getOptions) ⇒ <code>Object</code>
+    * [~getConfig(value)](#module_grunt-typedoc2md/options/typedoc2md..getConfig) ⇒ <code>string</code>
     * [~getDryrun([value])](#module_grunt-typedoc2md/options/typedoc2md..getDryrun) ⇒ <code>boolean</code>
     * [~getTaskOptions(task)](#module_grunt-typedoc2md/options/typedoc2md..getTaskOptions) ⇒ <code>Object</code>
     * [~toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md..toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
@@ -18,6 +19,25 @@
 > Defines and returns the set of options that is passed to task 'typedoc2md'.
 
 **Returns**: <code>Object</code> - check_outdated default options  
+
+<br><a name="module_grunt-typedoc2md/options/typedoc2md..getConfig"></a>
+
+### grunt-typedoc2md/options/typedoc2md~getConfig(value) ⇒ <code>string</code>
+> Checks the option `config` (#113).
+
+**Returns**: <code>string</code> - the path of the JSON file with the typedoc options  
+**Throws**:
+
+- <code>Error</code> If the option is not set: `undefined`, `null` or
+                         the default `false`.
+- <code>TypeError</code> If `value` is any other value that is not a
+                         non-empty string.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| value | <code>string</code> | the value of the option `config` |
+
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md..getDryrun"></a>
 
@@ -74,7 +94,9 @@
 > Convert grunt task specific options for 'typedoc2md' to an 
 >  array of arguments, which will be used for calling typedoc.
 >  The promise is rejected if `dryrun` or the environment variable
->  `DRYRUN` has an invalid value (see `getDryrun`).
+>  `DRYRUN` has an invalid value (see `getDryrun`), or if `config` is
+>  missing or invalid (see `getConfig`). If `typedoc-plugin-markdown` is
+>  `null` or `undefined`, its default applies.
 
 **Returns**: <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code> - { args, opts }  
 

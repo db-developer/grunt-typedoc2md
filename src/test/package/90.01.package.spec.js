@@ -14,6 +14,7 @@
  *  - #91 fix: the published package cannot load TypeDoc
  *  - #99 docs: explain how to get an overview of all modules
  *  - #100 fix: the task succeeds although typedoc reports errors
+ *  - #113 fix: missing or invalid option config fails late, and not in a dry run
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -164,9 +165,17 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       const result = runTarget( "unreadable" );
       expect( result.status ).not.to.be( 0 );
       expect( result.output ).to.contain( "error reading config './.config/typedoc/does-not-exist.json'" );
-      expect( result.output ).to.contain( "Missing property 'out' in the typedoc options." );
+      expect( result.output ).not.to.contain( "Missing property 'out'" );
       expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
   });
+  for ( const target of [ "noconfig", "unreadable" ]) {
+    it( `Target '${ target }' should fail in a dry run, too (#113)`, function () {
+        const result = runTarget( target, "true" );
+        expect( result.status ).not.to.be( 0 );
+        expect( result.output ).to.contain( target === "noconfig" ? "Missing option 'config'" : "error reading config" );
+        expect( result.output ).not.to.contain( "Will execute" );
+    });
+  }
   it( "Target 'broken' should fail with the error of typedoc and keep the folder docs/ (#100)", function () {
       const result = runTarget( "broken" );
       expect( result.status ).not.to.be( 0 );

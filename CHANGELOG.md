@@ -20,8 +20,20 @@ All notable changes to this project will be documented in this file.
 
 ## [1.1.0] - \<date\>
 
+### Added
+
+- The environment variable `DRYRUN` switches on the dry run, as in the other
+  db-developer Grunt plugins; the option `dryrun` wins over it. If your
+  environment already sets `DRYRUN` for another tool, see the README,
+  section "dry run" (#77)
+
 ### Changed
 
+- The option `dryrun` accepts only `true` and `false`; any other value makes
+  the task fail. Before, a value such as `"true"` was ignored, and typedoc
+  ran (#77)
+- The README, section "versioning", classifies reading an environment
+  variable that all db-developer Grunt plugins share as a minor change (#82)
 - The README, section "versioning", states that a breaking change is
   announced: a minor release marks it as deprecated before a major release
   makes it (#83)
@@ -41,6 +53,12 @@ All notable changes to this project will be documented in this file.
 - The task fails if typedoc reports an error, for example a type error in
   the sources; before, it ended successfully although the documentation was
   missing or incomplete. Builds that succeeded by mistake fail now (#100)
+- A missing or invalid option `config` makes the task fail with a message
+  that names the option; a dry run fails as well, also if the file cannot be
+  read or does not name `out`. Before, the message named `out`, and a dry
+  run succeeded (#113)
+- The option `typedoc-plugin-markdown` applies its default for `null`
+  instead of failing (#113)
 
 ## [1.0.1] - 2026-12-28
 

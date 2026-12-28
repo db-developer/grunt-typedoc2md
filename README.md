@@ -79,9 +79,25 @@ target; a target's `options` override those of the task.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `config` | `false` | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output folder in `out`; the task fails if the file cannot be read or `out` is missing. **typedoc removes the folder `out` before it writes its output**, so use a folder that contains nothing else. |
+| `config` | `false`: not set, the task fails | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output folder in `out`; the task fails if the file cannot be read or `out` is missing. **typedoc removes the folder `out` before it writes its output**, so use a folder that contains nothing else. |
 | `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
 | `dryrun` | `DRYRUN`, else `false` | `true` only logs the typedoc options that would be used and does not run typedoc, see [dry run](#dry-run). |
+
+The options are checked before the task does any work, also in a
+[dry run](#dry-run):
+
+| Value of the option `config` | Result |
+| --- | --- |
+| a non-empty string | path of the JSON file |
+| not set, `undefined`, `null`, `false` | the task fails with `Missing option 'config': expected the path of a JSON file with typedoc options.` |
+| any other value | the task fails with `Invalid value for option 'config': expected a non-empty string, got <value>` |
+
+| Value of the option `typedoc-plugin-markdown` | Result |
+| --- | --- |
+| `true` | Markdown |
+| `false` | the default output of typedoc |
+| not set, `undefined`, `null` | the default `true` |
+| any other value | [deprecated](#versioning): like `false`; from version 2.0.0 on, the task fails |
 
 The task fails if typedoc reports an error, for example a type error in the
 sources, an unknown typedoc option or an output that cannot be written
