@@ -43,10 +43,6 @@ module.exports = function( grunt ) {
 
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP    ]);
 
-  // run coverage
-  grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-                                          `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
-
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
 

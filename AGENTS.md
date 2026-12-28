@@ -65,10 +65,9 @@ Node.js 24 or later is required.
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir` (`build/`,
   `dist/`, `src/test/tmp/`), `copy:test`, then `nyc_mocha` on
-  `src/test/lib/**/*.spec.js`; the thresholds apply per file. The typedoc
-  tests take several seconds each.
-- `npx grunt coverage`: the same chain without `check_outdated` and without
-  `copy:test`.
+  `src/test/lib/**/*.spec.js`; the thresholds apply per file. It is the one
+  test run, with lint and coverage. The typedoc tests take several seconds
+  each.
 - `npx grunt build`: ESLint, cleans `build/`, `mkdir`, copies, `jsonfile`
   writes `build/package.json`, then Rollup.
 - `npx grunt docs`: ESLint, then jsdoc2md from `src/lib/` to `docs/api.md/`
