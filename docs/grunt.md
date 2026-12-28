@@ -8,7 +8,7 @@ This guide assumes, that you are familiar with the use of [git](https://git-scm.
 2. cd into the forked grunt-typedoc2md directory
 3. open a shell
 4. make sure your environment knows about the path to Node.js (version 24 or later)
-5. run <code>npm install</code>
+5. run <code>npm ci</code>
 
 ## testing
 

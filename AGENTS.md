@@ -51,10 +51,9 @@ typedoc options.
 - Instead of the base rule: the package still contains `AGENTS.md` and
   `docs/` (see `files` in `package.json`).
 - The runtime dependencies are `typedoc` and `typedoc-plugin-markdown`, in
-  any version (`*`). `package-lock.json` is not committed, so CI and
-  consumers get their latest versions; run
-  `npm update typedoc typedoc-plugin-markdown` before trusting local test
-  results.
+  any version (`*`). Consumers get their latest versions, the tests run with
+  the versions of `package-lock.json`: run
+  `npm update typedoc typedoc-plugin-markdown` before a release.
 - The root folder of this repository is an Obsidian vault (see
   [docs/obsidian.md](docs/obsidian.md)). Move and rename its notes through
   Obsidian, so that links stay intact.
@@ -110,4 +109,3 @@ base rules are missing.
 - Report vulnerabilities in the runtime dependencies `typedoc` and
   `typedoc-plugin-markdown` and their dependencies: the task loads them at
   runtime.
-- Do not modify `.gitlab/` unless I explicitly ask.
