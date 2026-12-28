@@ -83,6 +83,12 @@ target; a target's `options` override those of the task.
 | `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
 | `dryrun` | `DRYRUN`, else `false` | `true` only logs the typedoc options that would be used and does not run typedoc, see [dry run](#dry-run). |
 
+The task fails if typedoc reports an error, for example a type error in the
+sources, an unknown typedoc option or an output that cannot be written
+(since 1.1.0). Unless the error occurs while the output is written, the
+existing folder `out` stays as it is. Warnings of typedoc do not make the
+task fail.
+
 Further typedoc plugins are listed in `plugin` in the JSON file given by
 `config`, not in the task options.
 
@@ -206,7 +212,8 @@ The public interface of the plugin is:
   in section [usage](#usage), together with their defaults, and the
   environment variable `DRYRUN` (see [dry run](#dry-run))
 - the documented behavior: how the typedoc options are read from `config`
-  and how `typedoc-plugin-markdown` is added to or removed from `plugin`
+  and how `typedoc-plugin-markdown` is added to or removed from `plugin`,
+  and that the task fails if typedoc reports an error
 - the supported Node.js and Grunt versions (see
   [requirements](#requirements))
 
@@ -228,10 +235,13 @@ Changes are classified as follows:
   marking an option as deprecated without removing it; reading an
   environment variable that all db-developer Grunt plugins share, such as
   `DRYRUN` (see [dry run](#dry-run)), although an environment that already
-  sets it for another purpose has to change it.
-- **Patch:** bug fixes that restore documented behavior; documentation;
-  internal changes in `src/lib/` and changes to build and tests that leave
-  the public interface unchanged; updates of `devDependencies`.
+  sets it for another purpose has to change it; bug fixes that restore
+  documented behavior but can make a run fail that succeeded by mistake
+  before; the CHANGELOG names them.
+- **Patch:** bug fixes that restore documented behavior, unless they can
+  make a passing run fail (see Minor); documentation; internal changes in
+  `src/lib/` and changes to build and tests that leave the public
+  interface unchanged; updates of `devDependencies`.
 - In doubt, a change is major.
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

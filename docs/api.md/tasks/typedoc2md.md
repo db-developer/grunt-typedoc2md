@@ -55,6 +55,11 @@
 >  loaded, else HTML. The promise is rejected if the typedoc options do not
 >  name the folder 'out': typedoc would use its default './docs' and remove
 >  this folder before writing.
+> 
+>  It is also rejected if typedoc has logged an error; warnings do not change
+>  the result. typedoc itself only logs its errors, so they are checked after
+>  every step. Errors found before the output is written keep the folder 'out'
+>  as it is.
 
 
 | Param | Type | Description |

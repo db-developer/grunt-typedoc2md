@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [1.1.0] - \<date\>
+
+### Fixed
+
+- The task fails if typedoc reports an error, for example a type error in
+  the sources; before, it ended successfully although the documentation was
+  missing or incomplete. Builds that succeeded by mistake fail now (#100)
+
 ## [1.0.1] - 2026-12-28
 
 ### Added
