@@ -5,14 +5,16 @@
  *  and installs the tgz into an empty project, src/test/tmp/package/current/.
  *  npm adds the latest versions of typedoc and typedoc-plugin-markdown, as
  *  for every user. This test runs the plugin there through Grunt, with the
- *  code example of the README. It does not run with 'grunt test'.
+ *  code examples of the README. It does not run with 'grunt test'.
  *
  *//*
  *  Issues:
  *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
+ *  - #77 feat: switch on dryrun with the environment variable DRYRUN
  *  - #91 fix: the published package cannot load TypeDoc
  *  - #99 docs: explain how to get an overview of all modules
  *  - #100 fix: the task succeeds although typedoc reports errors
+ *  - #113 fix: missing or invalid option config fails late, and not in a dry run
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -47,11 +49,18 @@ const TEMPLATEDIR = path.resolve( __dirname, "../templates/package" );
 /**
  *  Runs a target of 'typedoc2md' in the empty project.
  *
- *  @param  {string} target the target of typedoc2md
+ *  The environment variable DRYRUN of the test run is not passed on; the
+ *  caller sets it with 'dryrun' (#77).
+ *
+ *  @param  {string} target   the target of typedoc2md
+ *  @param  {string} [dryrun] the value of DRYRUN for the run; not set if omitted
  *  @returns {{status: number, output: string}} exit code and output
  */
-function runTarget( target ) {
-  const result = spawnSync( process.execPath, [ "run.js", `typedoc2md:${ target }` ], { cwd: CWD, encoding: "utf8" });
+function runTarget( target, dryrun ) {
+  const env = { ...process.env };
+  delete env.DRYRUN;
+  if ( dryrun !== undefined ) { env.DRYRUN = dryrun; }
+  const result = spawnSync( process.execPath, [ "run.js", `typedoc2md:${ target }` ], { cwd: CWD, env, encoding: "utf8" });
   return { status: result.status, output: `${ result.stdout }${ result.stderr }` };
 }
 
@@ -122,13 +131,45 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       expect( result.output ).to.contain( "Will execute: typedoc with config" );
       expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
   });
+  // the README examples of section "dry run": 'DRYRUN=true grunt typedoc2md',
+  // the option that wins over DRYRUN, and 'DRYRUN= grunt typedoc2md' (#77)
+  it( "Target 'always' with DRYRUN=true should log the typedoc options and write nothing (#77)", function () {
+      const result = runTarget( "always", "true" );
+      expect( result.status ).to.be( 0 );
+      expect( result.output ).to.contain( "Will execute: typedoc with config" );
+      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+  });
+  it( "Target 'nodryrun' of the README with DRYRUN=true should write Markdown (#77)", function () {
+      const result = runTarget( "nodryrun", "true" );
+      expect( result.status ).to.be( 0 );
+      expect( exists( "docs/api/README.md" )).to.be( true );
+  });
+  it( "Target 'always' with DRYRUN=\"\" should write Markdown (#77)", function () {
+      const result = runTarget( "always", "" );
+      expect( result.status ).to.be( 0 );
+      expect( exists( "docs/api/README.md" )).to.be( true );
+  });
+  it( "Target 'always' with an invalid DRYRUN should fail with the reason and write nothing (#77)", function () {
+      const result = runTarget( "always", "yes" );
+      expect( result.status ).not.to.be( 0 );
+      expect( result.output ).to.contain( "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got 'yes'" );
+      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+  });
   it( "Target 'unreadable' should fail with the reason and keep the folder docs/ (#92)", function () {
       const result = runTarget( "unreadable" );
       expect( result.status ).not.to.be( 0 );
       expect( result.output ).to.contain( "error reading config './.config/typedoc/does-not-exist.json'" );
-      expect( result.output ).to.contain( "Missing property 'out' in the typedoc options." );
+      expect( result.output ).not.to.contain( "Missing property 'out'" );
       expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
   });
+  for ( const target of [ "noconfig", "unreadable" ]) {
+    it( `Target '${ target }' should fail in a dry run, too (#113)`, function () {
+        const result = runTarget( target, "true" );
+        expect( result.status ).not.to.be( 0 );
+        expect( result.output ).to.contain( target === "noconfig" ? "Missing option 'config'" : "error reading config" );
+        expect( result.output ).not.to.contain( "Will execute" );
+    });
+  }
   it( "Target 'broken' should fail with the error of typedoc and keep the folder docs/ (#100)", function () {
       const result = runTarget( "broken" );
       expect( result.status ).not.to.be( 0 );

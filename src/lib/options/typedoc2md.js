@@ -12,6 +12,8 @@
  */
 "use strict";
 
+const util = require( "node:util" );
+
 /**
  *  String table initializer
  *  @ignore
@@ -21,11 +23,17 @@ function _init_STRINGS() {
   const errormsg  = `typedoc2md.js - Function '${ toargs }': missing parameter`;
 
   return {    
+    ERROR_MSG_INVALID_CONFIG:         "Invalid value for option 'config': expected a non-empty string, got",
+    ERROR_MSG_INVALID_DRYRUN_ENV:     "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got",
+    ERROR_MSG_MISSING_CONFIG:         "Missing option 'config': expected the path of a JSON file with typedoc options.",
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
     ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
+    GETCONFIG:                        "getConfig",
+    GETDRYRUN:                        "getDryrun",
     GETOPTIONS:                       "getOptions",
     GETTASKOPTIONS:                   "getTaskOptions",
+    PLUGIN:                           "typedoc-plugin-markdown",
     TOARGS:                           `${ toargs }`
   };
 }
@@ -35,6 +43,12 @@ function _init_STRINGS() {
  *  @ignore
  */
 const _STRINGS = _init_STRINGS();
+
+/**
+ *  Values of the environment variable `DRYRUN` and their meaning (#77).
+ *  @ignore
+ */
+const _DRYRUN_ENV = { "true": true, "false": false };
 
 /**
  *  Defines and returns the set of options that is passed to task 'typedoc2md'.
@@ -50,26 +64,86 @@ function getOptions() {
 }
 
 /**
+ *  Checks the option `config` (#113).
+ *
+ *  @param  {string} value  the value of the option `config`
+ *  @return {string}        the path of the JSON file with the typedoc options
+ *  @throws {Error}         If the option is not set: `undefined`, `null` or
+ *                          the default `false`.
+ *  @throws {TypeError}     If `value` is any other value that is not a
+ *                          non-empty string.
+ */
+function getConfig( value ) {
+  if (( value === undefined ) || ( value === null ) || ( value === false )) {
+       throw new Error( _STRINGS.ERROR_MSG_MISSING_CONFIG );
+  }
+  if (( typeof value !== "string" ) || ( value === "" )) {
+       throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_CONFIG } ${ util.inspect( value )}` );
+  }
+  return value;
+}
+
+/**
+ *  Determines whether the task runs as a dry run (#77). The first of
+ *  these that is set applies:
+ *
+ *  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
+ *     count as not set. Any other value counts as not set, too; this is
+ *     deprecated, 2.0.0 rejects it (#114);
+ *  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
+ *     or `""` counts as not set;
+ *  3. the default `false`.
+ *
+ *  `DRYRUN` is read only if the option is not set.
+ *
+ *  @param  {*} [value]   the value of the option `dryrun`
+ *  @return {boolean}     `true` for a dry run
+ *  @throws {TypeError}   If the option is not set and `DRYRUN` is neither
+ *                        `"true"`, `"false"` nor `""`.
+ */
+function getDryrun( value ) {
+  if ( typeof value === "boolean" ) { return value; }
+
+  const env = process.env.DRYRUN;
+  if (( env === undefined ) || ( env === "" )) { return getOptions().dryrun; }
+  if ( ! Object.hasOwn( _DRYRUN_ENV, env )) {
+       throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_DRYRUN_ENV } ${ util.inspect( env )}` );
+  }
+  return _DRYRUN_ENV[ env ];
+}
+
+/**
  *  Returns grunt task specific options for 'typedoc2md'.
  *  Note: 'typedoc2md' default options and configuration
  *        options have already been merged!
  *
+ *  `dryrun` is determined by `getDryrun`: if the option is not set, the
+ *  environment variable `DRYRUN` decides (#77).
+ *
  *  @param  {grunt.task}  task
  *
- *  @return {Object}  'typedoc2md' options for grunt task
+ *  @return {Object}      'typedoc2md' options for grunt task
+ *  @throws {TypeError}   If `DRYRUN` has an invalid value (see `getDryrun`)
  */
 function getTaskOptions( task ) {
+  const  taskopts = task.options();
+  const  dryrun   = getDryrun( taskopts.dryrun );   // before the copy: JSON drops functions and NaN
   const  dfltopts = JSON.parse( JSON.stringify( getOptions()));
-  const  options  = JSON.parse( JSON.stringify( task.options()));
-  return Object.assign( dfltopts, options );
+  const  options  = JSON.parse( JSON.stringify( taskopts ));
+  return Object.assign( dfltopts, options, { dryrun });
 }
 
 /**
  *  Convert grunt task specific options for 'typedoc2md' to an 
  *  array of arguments, which will be used for calling typedoc.
+ *  The promise is rejected if the environment variable `DRYRUN` has an
+ *  invalid value (see `getDryrun`), or if `config` is missing or invalid
+ *  (see `getConfig`). If `typedoc-plugin-markdown` is `null` or
+ *  `undefined`, its default applies.
  *
  *  @param  {grunt}                   grunt
  *  @param  {grunt.task}              task
+ *  @param  {Object}                  [options] used instead of the options of the task
  *  @return {Promise<Array<Object>>}  { args, opts }
  */
 function toArgs( grunt, task, options ) {
@@ -87,12 +161,24 @@ function toArgs( grunt, task, options ) {
                 return reject( new Error( _STRINGS.ERROR_MSG_MISSING_OPTIONS ));
           }
     }
-    try { resolve({ ...options })}
-    catch( error ) { /* istanbul ignore next */ reject( error ); }
+    try {
+          resolve({ ...options,
+                    dryrun:              getDryrun( options.dryrun ),
+                    config:              getConfig( options.config ),
+                    [ _STRINGS.PLUGIN ]: options[ _STRINGS.PLUGIN ] ?? getOptions()[ _STRINGS.PLUGIN ]
+          });
+    }
+    catch( error ) { reject( error ); }
   });
 }
 
 // Module exports:
+Object.defineProperty( module.exports, _STRINGS.GETCONFIG,      {
+  value:    getConfig,
+  writable: false, enumerable: true, configurable: false });
+Object.defineProperty( module.exports, _STRINGS.GETDRYRUN,      {
+  value:    getDryrun,
+  writable: false, enumerable: true, configurable: false });
 Object.defineProperty( module.exports, _STRINGS.GETOPTIONS,     {
   value:    getOptions,
   writable: false, enumerable: true, configurable: false });

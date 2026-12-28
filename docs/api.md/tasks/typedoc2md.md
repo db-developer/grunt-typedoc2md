@@ -7,7 +7,7 @@
 
 * [grunt-typedoc2md/tasks/typedoc2md](#module_grunt-typedoc2md/tasks/typedoc2md)
     * [~getTypeDoc()](#module_grunt-typedoc2md/tasks/typedoc2md..getTypeDoc) ⇒
-    * [~readJSON(config)](#module_grunt-typedoc2md/tasks/typedoc2md..readJSON) ⇒ <code>object</code>
+    * [~readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md..readJSON) ⇒ <code>object</code>
     * [~setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin) ⇒ <code>Object</code>
     * [~executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD)
     * [~runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md..runTaskTypeDoc2MD) ⇒ <code>Promise</code>
@@ -23,13 +23,19 @@
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md..readJSON"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~readJSON(config) ⇒ <code>object</code>
-> Tries to lod a typedoc config file (must be json format)
+### grunt-typedoc2md/tasks/typedoc2md~readJSON(grunt, config) ⇒ <code>object</code>
+> Reads a typedoc config file (must be json format)
+
+**Returns**: <code>object</code> - the typedoc options, or undefined if 'config' is no string  
+**Throws**:
+
+- <code>Error</code> If the file cannot be read (#113); 'cause' is the error of grunt.
 
 
-| Param | Type |
-| --- | --- |
-| config | <code>\*</code> | 
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> |  |
+| config | <code>string</code> | path of the file |
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin"></a>
