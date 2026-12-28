@@ -1,0 +1,6 @@
+{
+  "entryPoints":  [ "src/index.ts", "src/helper.ts" ],
+  "out":          "./docs/overview",
+  "mergeReadme":  true,
+  "compilerOptions": { "types": [] }
+}
