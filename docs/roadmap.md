@@ -63,8 +63,8 @@ planned: they follow when a bug is fixed.
   Your project chooses their versions, also new major versions. Deprecated
   since 1.1.0. To prepare, add typedoc and typedoc-plugin-markdown to your
   `devDependencies` and use Grunt 1.3.0 or later ([#66](https://github.com/db-developer/grunt-typedoc2md/issues/66)).
-- **Invalid values of `typedoc-plugin-markdown` make the task fail.** Values
-  other than `true` and `false` silently switch the plugin off today.
+- **Invalid values of `typedoc-plugin-markdown` and `dryrun` make the task
+  fail.** Values other than `true` and `false` are silently accepted today.
   Deprecated since 1.1.0. To prepare, use only `true` and `false`
   ([#114](https://github.com/db-developer/grunt-typedoc2md/issues/114)).
 
