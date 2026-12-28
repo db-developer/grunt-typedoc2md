@@ -8,8 +8,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- `docs/obsidian.md` explains the Obsidian vault and its plugins; the
-  plugin folders carry their license texts (#35)
+- No additions yet
 
 ### Changed
 
@@ -19,7 +18,12 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [1.0.1] - \<date\>
+## [1.0.1] - 2026-12-28
+
+### Added
+
+- `docs/obsidian.md` explains the Obsidian vault and its plugins; the
+  plugin folders carry their license texts (#35)
 
 ### Changed
 
