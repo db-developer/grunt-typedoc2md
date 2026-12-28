@@ -9,8 +9,9 @@
     * [.toArgs(grunt, task)](api.md/options/index.md#module_grunt-typedoc2md/options.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
 * [grunt-typedoc2md/options/typedoc2md](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md)
     * [~getOptions()](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getOptions) ⇒ <code>Object</code>
+    * [~getDryrun([value])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getDryrun) ⇒ <code>boolean</code>
     * [~getTaskOptions(task)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getTaskOptions) ⇒ <code>Object</code>
-    * [~toArgs(grunt, task)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
+    * [~toArgs(grunt, task, [options])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
 * [grunt-typedoc2md/tasks](api.md/tasks/index.md#module_grunt-typedoc2md/tasks)
     * [.registerMultiTaskTypeDoc2MD(grunt)](api.md/tasks/index.md#module_grunt-typedoc2md/tasks.registerMultiTaskTypeDoc2MD)
 * [grunt-typedoc2md/tasks/typedoc2md](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md)
