@@ -156,7 +156,7 @@ is written. The first of these that is set applies:
 | `true` | dry run |
 | `false` | typedoc runs, also if `DRYRUN` is `"true"` |
 | not set, `undefined`, `null` | `DRYRUN` decides |
-| any other value (also `"true"` and `"false"`) | the task fails with `Invalid value for option 'dryrun': expected true or false, got <value>` |
+| any other value (also `"true"` and `"false"`) | [deprecated](#versioning): `DRYRUN` decides; from version 2.0.0 on, the task fails |
 
 | Value of the environment variable `DRYRUN` | Result |
 | --- | --- |
@@ -274,5 +274,7 @@ Deprecated at the moment:
 - values of the option `typedoc-plugin-markdown` other than `true` and
   `false`: they have the effect of `false`; from version 2.0.0 on, the task
   fails
+- values of the option `dryrun` other than `true` and `false`: they count as
+  not set; from version 2.0.0 on, the task fails
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

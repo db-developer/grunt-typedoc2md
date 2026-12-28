@@ -155,12 +155,6 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       expect( result.output ).to.contain( "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got 'yes'" );
       expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
   });
-  it( "Target 'invalid' should fail with the reason and write nothing (#77)", function () {
-      const result = runTarget( "invalid" );
-      expect( result.status ).not.to.be( 0 );
-      expect( result.output ).to.contain( "Invalid value for option 'dryrun': expected true or false, got 'true'" );
-      expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
-  });
   it( "Target 'unreadable' should fail with the reason and keep the folder docs/ (#92)", function () {
       const result = runTarget( "unreadable" );
       expect( result.status ).not.to.be( 0 );

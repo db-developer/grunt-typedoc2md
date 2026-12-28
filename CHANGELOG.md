@@ -29,9 +29,6 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- The option `dryrun` accepts only `true` and `false`; any other value makes
-  the task fail. Before, a value such as `"true"` was ignored, and typedoc
-  ran (#77)
 - The README, section "versioning", classifies reading an environment
   variable that all db-developer Grunt plugins share as a minor change (#82)
 - The README, section "versioning", states that a breaking change is
@@ -47,6 +44,8 @@ All notable changes to this project will be documented in this file.
 - Values of the option `typedoc-plugin-markdown` other than `true` and
   `false`: they still have the effect of `false`; from 2.0.0 on, the task
   fails (#114)
+- Values of the option `dryrun` other than `true` and `false`: they still count
+  as not set; from 2.0.0 on, the task fails (#114)
 
 ### Fixed
 
