@@ -23,14 +23,18 @@ function _init_STRINGS() {
   const errormsg  = `typedoc2md.js - Function '${ toargs }': missing parameter`;
 
   return {    
+    ERROR_MSG_INVALID_CONFIG:         "Invalid value for option 'config': expected a non-empty string, got",
     ERROR_MSG_INVALID_DRYRUN:         "Invalid value for option 'dryrun': expected true or false, got",
     ERROR_MSG_INVALID_DRYRUN_ENV:     "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got",
+    ERROR_MSG_MISSING_CONFIG:         "Missing option 'config': expected the path of a JSON file with typedoc options.",
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
     ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
+    GETCONFIG:                        "getConfig",
     GETDRYRUN:                        "getDryrun",
     GETOPTIONS:                       "getOptions",
     GETTASKOPTIONS:                   "getTaskOptions",
+    PLUGIN:                           "typedoc-plugin-markdown",
     TOARGS:                           `${ toargs }`
   };
 }
@@ -58,6 +62,26 @@ function getOptions() {
     dryrun:                     false,  // dry run - do nothing just print cmd line
     "typedoc-plugin-markdown":  true    // switch markdown plugin on/off
   };
+}
+
+/**
+ *  Checks the option `config` (#113).
+ *
+ *  @param  {string} value  the value of the option `config`
+ *  @return {string}        the path of the JSON file with the typedoc options
+ *  @throws {Error}         If the option is not set: `undefined`, `null` or
+ *                          the default `false`.
+ *  @throws {TypeError}     If `value` is any other value that is not a
+ *                          non-empty string.
+ */
+function getConfig( value ) {
+  if (( value === undefined ) || ( value === null ) || ( value === false )) {
+       throw new Error( _STRINGS.ERROR_MSG_MISSING_CONFIG );
+  }
+  if (( typeof value !== "string" ) || ( value === "" )) {
+       throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_CONFIG } ${ util.inspect( value )}` );
+  }
+  return value;
 }
 
 /**
@@ -120,7 +144,9 @@ function getTaskOptions( task ) {
  *  Convert grunt task specific options for 'typedoc2md' to an 
  *  array of arguments, which will be used for calling typedoc.
  *  The promise is rejected if `dryrun` or the environment variable
- *  `DRYRUN` has an invalid value (see `getDryrun`).
+ *  `DRYRUN` has an invalid value (see `getDryrun`), or if `config` is
+ *  missing or invalid (see `getConfig`). If `typedoc-plugin-markdown` is
+ *  `null` or `undefined`, its default applies.
  *
  *  @param  {grunt}                   grunt
  *  @param  {grunt.task}              task
@@ -142,12 +168,21 @@ function toArgs( grunt, task, options ) {
                 return reject( new Error( _STRINGS.ERROR_MSG_MISSING_OPTIONS ));
           }
     }
-    try { resolve({ ...options, dryrun: getDryrun( options.dryrun )})}
+    try {
+          resolve({ ...options,
+                    dryrun:              getDryrun( options.dryrun ),
+                    config:              getConfig( options.config ),
+                    [ _STRINGS.PLUGIN ]: options[ _STRINGS.PLUGIN ] ?? getOptions()[ _STRINGS.PLUGIN ]
+          });
+    }
     catch( error ) { reject( error ); }
   });
 }
 
 // Module exports:
+Object.defineProperty( module.exports, _STRINGS.GETCONFIG,      {
+  value:    getConfig,
+  writable: false, enumerable: true, configurable: false });
 Object.defineProperty( module.exports, _STRINGS.GETDRYRUN,      {
   value:    getDryrun,
   writable: false, enumerable: true, configurable: false });

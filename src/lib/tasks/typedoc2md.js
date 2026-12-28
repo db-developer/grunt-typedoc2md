@@ -66,17 +66,17 @@ function getTypeDoc( grunt, pkg = _STRINGS.PACKAGE ) {
 }
 
 /**
- *  Tries to lod a typedoc config file (must be json format)
- * 
- *  @param   {*} config 
- *  @returns {object}
+ *  Reads a typedoc config file (must be json format)
+ *
+ *  @param   {grunt}  grunt
+ *  @param   {string} config path of the file
+ *  @returns {object} the typedoc options, or undefined if 'config' is no string
+ *  @throws  {Error}  If the file cannot be read (#113); 'cause' is the error of grunt.
  */
 function readJSON( grunt, config ) {
   if (( config !== false ) && ((( typeof config === _STRINGS.STRING ) || ( config instanceof String )))) {
-        let jsonobj = undefined;
-        try { jsonobj = grunt.file.readJSON( config )}
-        catch( e ) { grunt.log.error( `error reading config '${ config }'`, e )}
-        return jsonobj;
+        try { return grunt.file.readJSON( config )}
+        catch( cause ) { throw new Error( `error reading config '${ config }': ${ cause.message }`, { cause })}
   }
   else return undefined;
 }
@@ -136,14 +136,14 @@ function executeTypeDoc2MD( grunt, task, obj ) {
         const config  = readJSON( grunt, obj?.config ) || { };
         const logmsg = `Will execute: typedoc with config ${ JSON.stringify( config ) }`;
 
+        if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT )}
+
         /* istanbul ignore else */
         if ( obj?.dryrun === true ) {
             grunt.log.ok( logmsg );
             return resolve( obj );
         }
         else grunt.verbose.ok( logmsg );
-
-        if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT )}
 
         setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 

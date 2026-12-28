@@ -138,7 +138,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     });
     it( "should be callable with parameter 'config' and fail", ( done ) => {
         const config = ".config/typedoc/does-not-exist.json";
-        const errmsg = "Cannot read properties of undefined (reading 'log')"
+        const errmsg = "error reading config '.config/typedoc/does-not-exist.json': "
         expect(() => {  tasks.readJSON( undefined, config );
                         done( new Error( "Should be rejected!" ));
                      }).to.throwException(( error ) => {
@@ -150,10 +150,15 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     });
     it( "should be callable with parameters 'grunt' and 'config' (0)", ( done ) => {
         const config = ".config/typedoc/does-not-exist.json";
-        expect(() => {  const jsonobj = tasks.readJSON( env.grunt, config )
-                        expect( jsonobj ).to.be( undefined );
+        const errmsg = "error reading config '.config/typedoc/does-not-exist.json': Unable to read";
+        expect(() => {  tasks.readJSON( env.grunt, config );
+                        done( new Error( "Should throw!" ));
+                     }).to.throwException(( error ) => {
+                        expect( error ).to.be.an( Error );
+                        expect( error.message.startsWith( errmsg )).to.be.ok();
+                        expect( error.cause ).to.be.an( Error );
                         done();
-                     }).to.throwException(( error ) => { done( error )})
+                     });
     });
     it( "should be callable with parameters 'grunt' and 'config' (1)", ( done ) => {
         const config = ".config/typedoc/typedoc.json";
@@ -210,20 +215,20 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     it( "should be callable with parameter 'obj' {object} but get rejected (2)", ( done ) => {
         const config  = false;
         const dryrun  = true;
-        const errmsg  = "Cannot read properties of undefined (reading 'log')";
+        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
         expect(() => { tasks.executeTypeDoc2MD( undefined, undefined, { config, dryrun, "typedoc-plugin-markdown": false })
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
                                     // console.log( error );
-                                    expect( error ).to.be.a( TypeError );
-                                    expect( error.message === errmsg ).to.be.ok();
+                                    expect( error ).to.be.an( Error );
+                                    expect( error.message ).to.be( errmsg );
                                     done();
                              })
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
     it( "should be callable with parameters 'grunt' and 'obj' {object} and resolve (3)", ( done ) => {
-        const config  = false;
+        const config  = ".config/typedoc/typedoc.json";
         const dryrun  = true;
         expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, dryrun, "typedoc-plugin-markdown": false })
                             .then((  value ) => { done()})
@@ -245,11 +250,12 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                      }).not.to.throwException();
     });
     for ( const out of [ null, undefined, "" ]) {
-      it( `should get rejected before typedoc runs, if 'out' of the typedoc options is ${ JSON.stringify( out )} (#92)`, ( done ) => {
+      for ( const dryrun of [ false, true ]) {
+      it( `should get rejected before typedoc runs, if 'out' is ${ JSON.stringify( out )} and 'dryrun' ${ dryrun } (#92, #113)`, ( done ) => {
           const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
           const grunt  = { file:    { readJSON: () => ({ entryPoints: [ "src/test/templates/index.ts" ], out })},
                            verbose: { ok: () => {}}};
-          expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+          expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", dryrun, "typedoc-plugin-markdown": true })
                               .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                     ( error ) => {
                                       expect( error ).to.be.an( Error );
@@ -259,6 +265,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();
       });
+      }
     }
 
     // typedoc removes the folder 'out' before it writes, so the files found
@@ -312,13 +319,13 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                      }).not.to.throwException();
     });
     it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} but get rejected", ( done ) => {
-        const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
+        const errmsg = "error reading config './somewhere/over/the/rainbow.json': ";
         expect(() => { tasks.runTaskTypeDoc2MD( env.grunt, env.task )
                             .then(( value ) => { done( new Error( "Should be rejected!" ))},
                                   ( error ) => {
                                     // console.log( message );
                                     expect( error ).to.be.an( Error );
-                                    expect( error.message ).to.be( errmsg );
+                                    expect( error.message.startsWith( errmsg )).to.be.ok();
                                     done();
                              })
                             .catch(( error ) => { /* console.error( error ); */ done( error ); });

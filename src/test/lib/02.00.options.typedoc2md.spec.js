@@ -14,6 +14,8 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
   const typedoc2md = require( "../../lib/options/typedoc2md" );
 
   const MSG_OPTION = "Invalid value for option 'dryrun': expected true or false, got";
+  const MSG_CONFIG = "Invalid value for option 'config': expected a non-empty string, got";
+  const MSG_NOCONF = "Missing option 'config': expected the path of a JSON file with typedoc options.";
   const MSG_ENV    = "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got";
 
   // runs 'fn' with the environment variable DRYRUN set to 'value' ('undefined': not set) (#77)
@@ -37,6 +39,11 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
   }
 
   describe( "Testing exports of module 'options/typedoc2md'", () => {
+    it( "Function 'getConfig' should exist (#113)", () => {
+        expect( typedoc2md.getConfig      ).not.to.be( undefined  );
+        expect( typedoc2md.getConfig      ).not.to.be( null       );
+        expect( typedoc2md.getConfig      ).to.be.a(   "function" );
+    });
     it( "Function 'getDryrun' should exist (#77)", () => {
         expect( typedoc2md.getDryrun      ).not.to.be( undefined  );
         expect( typedoc2md.getDryrun      ).not.to.be( null       );
@@ -125,6 +132,63 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
         expect( withDryrunEnv( undefined, () => typedoc2md.getDryrun())).to.be( false );
     });
   });
+  describe( "Testing function 'getConfig' of module 'options/typedoc2md' (#113)", () => {
+    it( "should return a path unchanged", () => {
+        expect( typedoc2md.getConfig( "./any.json" )).to.be( "./any.json" );
+    });
+    [ undefined, null, false ].forEach(( value ) => {
+      it( `should throw for ${ value }, because the option is missing`, () => {
+          expect(() => { typedoc2md.getConfig( value ); }).to.throwException(( error ) => {
+            expect( error ).to.be.an( Error );
+            expect( error ).not.to.be.a( TypeError );
+            expect( error.message ).to.be( MSG_NOCONF );
+          });
+      });
+    });
+    [ true, "", 0, 1, NaN, { }, [ ], [ "any.json" ]].forEach(( value ) => {
+      it( `should throw a TypeError for ${ util.inspect( value )}`, () => {
+          expectTypeError(() => { typedoc2md.getConfig( value ); }, `${ MSG_CONFIG } ${ util.inspect( value )}` );
+      });
+    });
+  });
+  describe( "Testing function 'toArgs' with 'config' and 'typedoc-plugin-markdown' (#113)", () => {
+    // task stub: provides only 'options()'
+    const taskstub = ( values ) => ({ options: () => values });
+    [ { options: { },               type: Error,     errmsg: MSG_NOCONF },
+      { options: { config: null  }, type: Error,     errmsg: MSG_NOCONF },
+      { options: { config: false }, type: Error,     errmsg: MSG_NOCONF },
+      { options: { config: true  }, type: TypeError, errmsg: `${ MSG_CONFIG } true` },
+      { options: { config: ""    }, type: TypeError, errmsg: `${ MSG_CONFIG } ''`   }
+    ].forEach(({ options, type, errmsg }) => {
+      [ false, true ].forEach(( dryrun ) => {
+        it( `should reject ${ util.inspect( options )} with dryrun ${ dryrun }`, ( done ) => {
+            typedoc2md.toArgs( env.grunt, taskstub({ ...options, dryrun }))
+              .then((       ) => { done( new Error( "Should be rejected!" )); },
+                    ( error ) => {
+                      expect( error ).to.be.a( type );
+                      expect( error.message ).to.be( errmsg );
+                      done();
+               })
+              .catch(( error ) => { done( error ); });
+        });
+      });
+    });
+    [ { value: undefined, expected: true  },
+      { value: null,      expected: true  },
+      { value: true,      expected: true  },
+      { value: false,     expected: false }
+    ].forEach(({ value, expected }) => {
+      it( `should resolve 'typedoc-plugin-markdown' ${ value } to ${ expected }`, ( done ) => {
+          typedoc2md.toArgs( env.grunt, taskstub({ config: "any.json", "typedoc-plugin-markdown": value }))
+            .then(( result ) => {
+              expect( result[ "typedoc-plugin-markdown" ]).to.be( expected );
+              expect( result.config ).to.be( "any.json" );
+              done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    });
+  });
   describe( "Testing 'getTaskOptions' and 'toArgs' with option 'dryrun' and DRYRUN (#77)", () => {
     // task stub: provides only 'options()'
     const taskstub = ( values ) => ({ options: () => values });
@@ -140,9 +204,9 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
              .catch(( error ) => { done( error ); });
     }
 
-    [ { options: { },                 expected: true  },
-      { options: { dryrun: null  },   expected: true  },
-      { options: { dryrun: false },   expected: false }
+    [ { options: { config: "any.json"                },   expected: true  },
+      { options: { config: "any.json", dryrun: null  },   expected: true  },
+      { options: { config: "any.json", dryrun: false },   expected: false }
     ].forEach(({ options, expected }) => {
       it( `'getTaskOptions' should return dryrun ${ expected } for ${ util.inspect( options )} and DRYRUN "true"`, () => {
           const value = withDryrunEnv( "true", () => typedoc2md.getTaskOptions( taskstub( options )));
@@ -170,13 +234,13 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
         expect( options ).to.eql({ config: "any.json", dryrun: null });
     });
     it( "'toArgs' should reject an invalid option 'dryrun' of the task", ( done ) => {
-        expectRejected( typedoc2md.toArgs( env.grunt, taskstub({ dryrun: "true" })), `${ MSG_OPTION } 'true'`, done );
+        expectRejected( typedoc2md.toArgs( env.grunt, taskstub({ config: "any.json", dryrun: "true" })), `${ MSG_OPTION } 'true'`, done );
     });
     it( "'toArgs' should reject an invalid 'dryrun' in parameter 'options'", ( done ) => {
-        expectRejected( typedoc2md.toArgs( env.grunt, env.task, { dryrun: "true" }), `${ MSG_OPTION } 'true'`, done );
+        expectRejected( typedoc2md.toArgs( env.grunt, env.task, { config: "any.json", dryrun: "true" }), `${ MSG_OPTION } 'true'`, done );
     });
     it( "'toArgs' should reject an invalid DRYRUN", ( done ) => {
-        expectRejected( withDryrunEnv( "yes", () => typedoc2md.toArgs( env.grunt, taskstub({ }))), `${ MSG_ENV } 'yes'`, done );
+        expectRejected( withDryrunEnv( "yes", () => typedoc2md.toArgs( env.grunt, taskstub({ config: "any.json" }))), `${ MSG_ENV } 'yes'`, done );
     });
   });
   describe( "Testing function 'getTaskOptions' of module 'options/typedoc2md'", () => {
