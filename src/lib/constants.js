@@ -5,7 +5,7 @@
  *  @module grunt-typedoc2md/constants
  *
  *//*
- *  © 2024, db-developer.
+ *  © 2024 - 2026, db-developer.
  *
  *  constants.js  is distributed  WITHOUT  ANY WARRANTY;  without  even  the
  *  implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

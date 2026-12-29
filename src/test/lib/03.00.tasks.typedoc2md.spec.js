@@ -1,5 +1,5 @@
 /**
- *  © 2024, slashtasks.org.
+ *  © 2024 - 2026, db-developer.
  */
 const fs        = require( "node:fs"     );
 const expect    = require( "expect.js"   );

@@ -7,17 +7,19 @@
 
 <br><a name="module_grunt-typedoc2md/options.toArgs"></a>
 
-### grunt-typedoc2md/options.toArgs(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
-> Register a multitask for typedoc2md.
+### grunt-typedoc2md/options.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
+> Checks the options of the task 'typedoc2md' and resolves with them.
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - obj<code>Array.&lt;strings&gt;</code> - obj.args  an array of arguments<code>Array.&lt;any&gt;</code> - obj.opts  an array of options  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - the checked options: `config`, `dryrun` and
+                            `typedoc-plugin-markdown`  
 **See**: Function [toArgs](typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md.toArgs)
          published by module typedoc2md for a detailed function description.  
 
-| Param | Type |
-| --- | --- |
-| grunt | <code>grunt</code> | 
-| task | <code>grunt.task</code> | 
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> |  |
+| task | <code>grunt.task</code> |  |
+| [options] | <code>Object</code> | used instead of the options of the task |
 
 
 <!-- markdownlint-disable-file -->
