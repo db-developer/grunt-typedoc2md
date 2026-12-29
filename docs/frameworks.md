@@ -74,7 +74,8 @@ tests (task `call_npm`).
 ### [grunt-check-outdated](https://github.com/db-developer/grunt-check-outdated)
 
 Fails if a dependency is outdated (task `check_outdated`). It is the first
-step of `npx grunt test`.
+step of `npx grunt test`, see
+[Tests fail on outdated dependencies](grunt.md#tests-fail-on-outdated-dependencies).
 
 ### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
 
