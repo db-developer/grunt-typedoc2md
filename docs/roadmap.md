@@ -35,35 +35,24 @@ the documentation is complete, and a run that fails should say why.
 - A dry run, switched on by the option `dryrun` or the environment variable
   `DRYRUN`, shows the typedoc options without running typedoc.
 - The JSON file must name the output, because typedoc otherwise empties its
-  default folder `./docs` before it writes.
+  default folder `./docs` before it writes. It can name several outputs, e.g.
+  Markdown and HTML, or only a JSON file. With `"emit": "none"`, typedoc only
+  checks the sources and writes nothing.
 - The packed plugin is tested with the current and with the lowest supported
   versions of Grunt, typedoc and typedoc-plugin-markdown, including the
   examples of the README.
 
 ## Planned releases
 
+None yet.
+
 The README, section [versioning](../README.md#versioning), defines what a
 major, a minor and a patch release may change. Patch releases are not
 planned: they follow when a bug is fixed.
 
-| Version | Kind | Topic | State |
-| --- | --- | --- | --- |
-| 2.2.0 | minor | Outputs of typedoc | implemented, not released |
-
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
-📦 implemented, waiting for the release
-
 <!-- volatile end -->
-
-### 2.2.0: outputs of typedoc
-
-- 📦 **The typedoc options `outputs` and `emit` work as on the command line of
-  typedoc.** The list `outputs`, or one of the options `html`, `json` and
-  `markdown`, can replace `out`, so one run can write several formats or only a
-  JSON file. With `"emit": "none"`, typedoc only checks the sources and writes
-  nothing
-  ([#170](https://github.com/db-developer/grunt-typedoc2md/issues/170)).
 
 ## Known limits
 
