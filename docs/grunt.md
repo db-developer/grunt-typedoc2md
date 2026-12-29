@@ -255,10 +255,10 @@ Linux. It has no Windows job, because such a change reaches the repository
 only after its tests passed on Windows. Other platforms are not tested.
 
 The tests of the packed plugin (`npx grunt test_package`) take more than
-five minutes on Windows. They run there only if the package tests, the
-build or the content of the package change; for other changes, they run
-only in the CI. An error that shows only in the packed plugin and only on
-Windows can therefore be found later.
+five minutes on Windows, and the CI runs the same tests before the merge in
+less time. They run on Windows only to find the cause of a failure in the CI,
+or if a change concerns Windows in particular. An error that shows only in the
+packed plugin and only on Windows can therefore be found later.
 
 ## System-neutral paths
 
