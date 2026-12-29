@@ -3,7 +3,6 @@
  *  Licensed under the MIT license.
  */
 const path      = require( "path" );
-const terser    = require( "@rollup/plugin-terser" );
 const commonjs  = require( "@rollup/plugin-commonjs" );
 
 module.exports  = function ( grunt, options ) {
@@ -17,8 +16,7 @@ module.exports  = function ( grunt, options ) {
       format:     "cjs",
       // ignoreDynamicRequires keeps the require of typedoc (getTypeDoc) in the
       // bundle; without it, the plugin replaces the call with one that throws
-      plugins:    function() { return [ commonjs({ ignoreDynamicRequires: true }), terser()]; },
-      sourcemap:  "inline"
+      plugins:    function() { return [ commonjs({ ignoreDynamicRequires: true })]; }
     },
     build:  { src, dest }
   }
