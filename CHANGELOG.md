@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.0.1] - \<date\>
+
+### Changed
+
+- `AI.md` names all AI tools used during the development: GitHub Copilot and
+  Ollama were missing in the list of tools, Ollama also in the development
+  environment (#45)
+
 ## [2.0.0] - 2026-12-29
 
 ### Changed

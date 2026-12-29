@@ -1,48 +1,108 @@
-[Back to README.md](../README.md)
+# Frameworks
 
-# frameworks
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-## [grunt](https://gruntjs.com "Homepage of grunt")
+This page lists the frameworks and tools that `grunt-typedoc2md` uses.
+Grunt (`>=1.3.0`), typedoc (`>=0.27.0`) and typedoc-plugin-markdown
+(`>=4.3.0`) are peer dependencies: the project that loads the plugin with
+`grunt.loadNpmTasks()` provides them, and this repository also lists them
+as devDependencies. All other tools are devDependencies. The package has
+no `dependencies`.
 
-A framework for getting tasks done. Tasks can be testing, building, packaging, whatever.
+## Runtime
 
-## [check-outdated](https://www.npmjs.com/package/check-outdated)
+### [typedoc](https://typedoc.org/)
 
-Ensures that your dependencies are up-to-date, otherwise the process is terminated with status code 1.  
+Generates the documentation from the TypeScript sources. The task loads it
+with `require` when it runs and calls its JavaScript API.
 
-This is an improved version of npm outdated, which can be used in build-pipelines, pre-publish scripts (npm) or pre-commit hook (Git) to make sure all the used dependencies are up-to-date.
+### [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown)
 
-## [eslint](https://eslint.org/)
+The typedoc plugin that writes the documentation as Markdown. The task adds
+it to the list `plugin` of the typedoc options, unless its option
+`typedoc-plugin-markdown` is `false`. Every version supports only certain
+versions of typedoc.
 
-Find Problems  
-ESLint statically analyzes your code to quickly find problems. ESLint is built into most text editors and you can run ESLint as part of your continuous integration pipeline.  
+## Build and test
 
-Fix Automatically  
-Many problems ESLint finds can be automatically fixed. ESLint fixes are syntax-aware so you won't experience errors introduced by traditional find-and-replace algorithms.  
+### [Grunt](https://gruntjs.com/)
 
-Customize  
-Preprocess code, use custom parsers, and write your own rules that work alongside ESLint's built-in rules. You can customize ESLint to work exactly the way you need it for your project.
+The task runner of this repository. It runs linting, tests, coverage,
+build and packaging. This entry includes the Grunt plugins in the
+`devDependencies` of `package.json`. The tasks and their order are
+described in [Grunt tasks](grunt.md).
 
-## [jsdoc](https://jsdoc.app/)
+### [ESLint](https://eslint.org/)
 
-Documenting the javascript sources
+Statically analyzes the sources and finds problems before the tests run.
+This project uses the recommended rules only
+(`.config/eslint/eslint.config.js`).
 
-## [mocha](https://mochajs.org/)
+### [mocha](https://mochajs.org/)
 
-Testing framework.
+The test framework. The tests in `src/test/lib/` run in a fixed order,
+set by their file names.
 
-## [expect.js](https://github.com/Automattic/expect.js)
+### [expect.js](https://github.com/Automattic/expect.js)
 
-Assertion framework for unit testing.
+The assertion library of the unit tests.
 
-## [nyc (was:istanbul)](https://istanbul.js.org/)
+### [nyc](https://istanbul.js.org/)
 
-Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutorials/mocha/)
+Measures code coverage while mocha runs. The thresholds are 100 % for
+lines, statements, functions and branches, per file.
 
-## [rollup.js](https://rollupjs.org/)
+### [rollup.js](https://rollupjs.org/)
 
-Part of the plugins build process, used for code bundling.
+Bundles the entry module `src/lib/index.js` into `build/lib/index.js`
+(CommonJS, with an inline source map).
 
-## [source-map-support](https://www.npmjs.com/package/source-map-support)
+### [@rollup/plugin-commonjs](https://github.com/rollup/plugins/tree/master/packages/commonjs)
 
-This module provides source map support for stack traces in node via the V8 stack trace API.
+Lets Rollup bundle the CommonJS sources.
+
+### [@rollup/plugin-terser](https://github.com/rollup/plugins/tree/master/packages/terser)
+
+Minifies the bundle.
+
+### [grunt-rollup](https://github.com/chrisprice/grunt-rollup)
+
+Runs Rollup from Grunt (task `rollup`) with the configuration in
+`.config/grunt/rollup.js`.
+
+### [grunt-call-npm](https://github.com/db-developer/grunt-call-npm)
+
+Packs `build/` into `dist/*.tgz` and installs the packed plugin for its
+tests (task `call_npm`).
+
+### [grunt-check-outdated](https://github.com/db-developer/grunt-check-outdated)
+
+Fails if a dependency is outdated (task `check_outdated`). It is the first
+step of `npx grunt test`.
+
+### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
+
+Generates the API documentation in `docs/` from the JSDoc comments of
+`src/lib/` (`npx grunt docs`).
+
+### [grunt-jsonfile](https://github.com/db-developer/grunt-jsonfile)
+
+Writes `build/package.json` without `devDependencies` and `scripts`
+(task `jsonfile`).
+
+### [grunt-nyc-mocha](https://github.com/db-developer/grunt-nyc-mocha)
+
+Runs mocha with nyc from Grunt (task `nyc_mocha`). Its script
+`sourcemapsupport` uses
+[source-map-support](https://www.npmjs.com/package/source-map-support), so
+that stack traces name the lines of the sources.
+
+## Feedback
+
+Do you feel this page is missing essential information? Found a typo?
+Please file an issue on
+[GitHub](https://github.com/db-developer/grunt-typedoc2md/issues).
+
+[\[TOP\]](#frameworks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-23 16:10 -->
