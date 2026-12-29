@@ -4,7 +4,7 @@
  *  @module grunt-typedoc2md/options/typedoc2md
  *
  *//*
- *  © 2024, slashlib.org.
+ *  © 2024 - 2026, db-developer.
  *
  *  typedoc2md.js  is  distributed  WITHOUT ANY  WARRANTY; without  even the
  *  implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -67,12 +67,12 @@ function _checkBoolean( option, value ) {
  *  Defines and returns the set of options that is passed to task 'typedoc2md'.
  *
  *  @function module:grunt-typedoc2md/options/typedoc2md.getOptions
- *  @return {Object}  check_outdated default options
+ *  @return {Object}  the default options of the task 'typedoc2md'
  */
 module.exports.getOptions = function getOptions() {
   return {
     config:                     false,  // typedoc configuration file
-    dryrun:                     false,  // dry run - do nothing just print cmd line
+    dryrun:                     false,  // dry run: only log the typedoc options
     "typedoc-plugin-markdown":  true    // switch markdown plugin on/off
   };
 }
@@ -169,19 +169,22 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
 }
 
 /**
- *  Convert grunt task specific options for 'typedoc2md' to an 
- *  array of arguments, which will be used for calling typedoc.
- *  The promise is rejected if `dryrun` or the environment variable `DRYRUN`
+ *  Checks the options of the task 'typedoc2md' and resolves with an object
+ *  that holds them. Options the task does not know are kept.
+ *
+ *  The promise is rejected if `grunt` or `task` is missing. It is also rejected
+ *  if `dryrun` or the environment variable `DRYRUN`
  *  has an invalid value (see `getDryrun`), if `config` is missing or invalid
  *  (see `getConfig`), or if `typedoc-plugin-markdown` has an invalid value
  *  (see `getMarkdown`).
  *
  *  @async
  *  @function module:grunt-typedoc2md/options/typedoc2md.toArgs
- *  @param  {grunt}                   grunt
- *  @param  {grunt.task}              task
- *  @param  {Object}                  [options] used instead of the options of the task
- *  @return {Promise<Array<Object>>}  { args, opts }
+ *  @param  {grunt}            grunt
+ *  @param  {grunt.task}       task
+ *  @param  {Object}           [options] used instead of the options of the task
+ *  @return {Promise<Object>}  the checked options: `config`, `dryrun` and
+ *                             `typedoc-plugin-markdown`
  */
 module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) { throw new Error( _STRINGS.ERROR_MSG_MISSING_GRUNT ); }

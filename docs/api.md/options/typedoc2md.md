@@ -11,7 +11,7 @@
     * [.getDryrun([value])](#module_grunt-typedoc2md/options/typedoc2md.getDryrun) ⇒ <code>boolean</code>
     * [.getMarkdown([value])](#module_grunt-typedoc2md/options/typedoc2md.getMarkdown) ⇒ <code>boolean</code>
     * [.getTaskOptions(task)](#module_grunt-typedoc2md/options/typedoc2md.getTaskOptions) ⇒ <code>Object</code>
-    * [.toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md.toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
+    * [.toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md.getOptions"></a>
@@ -19,7 +19,7 @@
 ### grunt-typedoc2md/options/typedoc2md.getOptions() ⇒ <code>Object</code>
 > Defines and returns the set of options that is passed to task 'typedoc2md'.
 
-**Returns**: <code>Object</code> - check_outdated default options  
+**Returns**: <code>Object</code> - the default options of the task 'typedoc2md'  
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md.getConfig"></a>
 
@@ -108,15 +108,18 @@
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md.toArgs"></a>
 
-### grunt-typedoc2md/options/typedoc2md.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
-> Convert grunt task specific options for 'typedoc2md' to an 
->  array of arguments, which will be used for calling typedoc.
->  The promise is rejected if `dryrun` or the environment variable `DRYRUN`
+### grunt-typedoc2md/options/typedoc2md.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
+> Checks the options of the task 'typedoc2md' and resolves with an object
+>  that holds them. Options the task does not know are kept.
+> 
+>  The promise is rejected if `grunt` or `task` is missing. It is also rejected
+>  if `dryrun` or the environment variable `DRYRUN`
 >  has an invalid value (see `getDryrun`), if `config` is missing or invalid
 >  (see `getConfig`), or if `typedoc-plugin-markdown` has an invalid value
 >  (see `getMarkdown`).
 
-**Returns**: <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code> - { args, opts }  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - the checked options: `config`, `dryrun` and
+                            `typedoc-plugin-markdown`  
 
 | Param | Type | Description |
 | --- | --- | --- |

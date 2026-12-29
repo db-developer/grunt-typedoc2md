@@ -5,7 +5,7 @@
  *  @module grunt-typedoc2md
  *
  *//*
- *  © 2024, slashlib.org.
+ *  © 2024 - 2026, db-developer.
  *
  *  index.js is distributed WITHOUT ANY WARRANTY; without even the implied
  *  warranty of  MERCHANTABILITY  or  FITNESS  FOR  A PARTICULAR  PURPOSE.

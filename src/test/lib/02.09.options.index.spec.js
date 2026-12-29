@@ -1,5 +1,5 @@
 /**
- *  © 2024, slashlib.org.
+ *  © 2024 - 2026, db-developer.
  */
 const expect = require( "expect.js" );
 const constants = require( "./00.00.constants" );
