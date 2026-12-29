@@ -23,7 +23,10 @@ the documentation is complete, and a run that fails should say why.
   runs typedoc in the process of Grunt, without a shell or a global
   installation.
 - `typedoc-plugin-markdown` is added to the typedoc plugins by default;
-  switched off, typedoc writes its own HTML.
+  switched off, typedoc writes its own HTML. This also holds if typedoc's own
+  configuration files contain a list of plugins.
+- The checks of the typedoc option `validation` run, e.g. for links without a
+  target; their findings are warnings.
 - typedoc, typedoc-plugin-markdown and Grunt are peer dependencies, open
   upwards: the project that uses the plugin chooses their versions.
 - The task checks its options before it does any work. It fails if one is
@@ -39,38 +42,15 @@ the documentation is complete, and a run that fails should say why.
 
 ## Planned releases
 
+None yet.
+
 The README, section [versioning](../README.md#versioning), defines what a
 major, a minor and a patch release may change. Patch releases are not
 planned: they follow when a bug is fixed.
 
-| Version | Kind | Topic | State |
-| --- | --- | --- | --- |
-| 2.1.0 | minor | Plugins and checks of typedoc | implemented, not released |
-
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
-📦 implemented, waiting for the release
-
 <!-- volatile end -->
-
-### 2.1.0: plugins and checks of typedoc
-
-All changes repair documented behavior. They are part of a minor release,
-because a run that succeeded by mistake before can fail afterwards.
-
-- 📦 **The checks of the typedoc option `validation` run.** typedoc reports
-  their findings, e.g. links without a target, as warnings. An error that a
-  typedoc plugin reports during these checks makes the task fail
-  ([#150](https://github.com/db-developer/grunt-typedoc2md/issues/150)).
-- 📦 **The option `typedoc-plugin-markdown` always decides about the output
-  format.** A list `plugin` in `typedoc.json`, `package.json` or
-  `tsconfig.json` no longer overrides it. typedoc uses such a list only if
-  the JSON file named by `config` has none
-  ([#151](https://github.com/db-developer/grunt-typedoc2md/issues/151)).
-- 📦 **A single plugin can be given as a string.** The task treats a string
-  in the typedoc option `plugin` as a list with one entry, as typedoc does.
-  Before, such a plugin was not loaded, or the markdown plugin was not removed
-  ([#154](https://github.com/db-developer/grunt-typedoc2md/issues/154)).
 
 ## Known limits
 
