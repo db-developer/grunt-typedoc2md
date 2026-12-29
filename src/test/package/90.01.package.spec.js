@@ -338,6 +338,16 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
           expect( result.output ).to.match( /mergeReadme/ );
           expect( written( "" )).to.be( false );
       });
+      it( "Target 'separate' should fail, if its 'config' file has a list and 'typedoc.json' sets an option of another plugin (#151)", function () {
+          addOptions( "separate.json", { plugin: [ OWN.plugin   ]});
+          addOptions( "typedoc.json",  { plugin: [ OTHER.plugin ], otherOption: "any" });
+          const result = runTarget( dir, "separate" );
+          expect( result.status ).not.to.be( 0 );
+          expect( result.output ).to.contain( OWN.loaded );
+          expect( result.output ).not.to.contain( OTHER.loaded );
+          expect( result.output ).to.match( /otherOption/ );
+          expect( written( "" )).to.be( false );
+      });
       it( "Target 'root' should write Markdown and load the other plugin of its 'typedoc.json' (#151)", function () {
           addOptions( "typedoc.json", { ...readJSON( "separate.json" ), plugin: [ OTHER.plugin ]});
           const result = runTarget( dir, "root" );
