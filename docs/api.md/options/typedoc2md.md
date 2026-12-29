@@ -111,7 +111,8 @@
 > 
 >  `dryrun` is determined by `getDryrun`: if the option is not set, the
 >  environment variable `DRYRUN` decides (#77). `typedoc-plugin-markdown`
->  is determined by `getMarkdown` (#114).
+>  is determined by `getMarkdown` (#114). Options the task does not know
+>  are dropped (#145).
 
 **Returns**: <code>Object</code> - 'typedoc2md' options for grunt task  
 **Throws**:
@@ -129,7 +130,7 @@
 
 ### grunt-typedoc2md/options/typedoc2md.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
 > Checks the options of the task 'typedoc2md' and resolves with an object
->  that holds them. Options the task does not know are kept.
+>  that holds them. Options the task does not know are dropped (#145).
 > 
 >  The promise is rejected if `grunt` or `task` is missing. It is also rejected
 >  if `dryrun` or the environment variable `DRYRUN`

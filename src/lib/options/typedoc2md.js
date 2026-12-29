@@ -149,7 +149,8 @@ module.exports.getMarkdown = function getMarkdown( value ) {
  *
  *  `dryrun` is determined by `getDryrun`: if the option is not set, the
  *  environment variable `DRYRUN` decides (#77). `typedoc-plugin-markdown`
- *  is determined by `getMarkdown` (#114).
+ *  is determined by `getMarkdown` (#114). Options the task does not know
+ *  are dropped (#145).
  *
  *  @function module:grunt-typedoc2md/options/typedoc2md.getTaskOptions
  *  @param  {grunt.task}  task
@@ -164,13 +165,14 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
   const  checked  = { dryrun:              module.exports.getDryrun(   taskopts.dryrun ),
                       [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( taskopts[ _STRINGS.PLUGIN ])};
   const  dfltopts = JSON.parse( JSON.stringify( module.exports.getOptions()));
-  const  options  = JSON.parse( JSON.stringify( taskopts ));
+  const  known    = Object.entries( taskopts ).filter(([ name ]) => Object.hasOwn( dfltopts, name ));
+  const  options  = JSON.parse( JSON.stringify( Object.fromEntries( known )));
   return Object.assign( dfltopts, options, checked );
 }
 
 /**
  *  Checks the options of the task 'typedoc2md' and resolves with an object
- *  that holds them. Options the task does not know are kept.
+ *  that holds them. Options the task does not know are dropped (#145).
  *
  *  The promise is rejected if `grunt` or `task` is missing. It is also rejected
  *  if `dryrun` or the environment variable `DRYRUN`
@@ -191,8 +193,7 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( task  === null ) || ( task  === undefined )) { throw new Error( _STRINGS.ERROR_MSG_MISSING_TASK  ); }
 
   options = options || module.exports.getTaskOptions( task );
-  return { ...options,
-           dryrun:              module.exports.getDryrun(   options.dryrun ),
+  return { dryrun:              module.exports.getDryrun(   options.dryrun ),
            config:              module.exports.getConfig(   options.config ),
            [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( options[ _STRINGS.PLUGIN ])
   };

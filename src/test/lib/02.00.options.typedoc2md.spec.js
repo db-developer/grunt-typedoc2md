@@ -356,6 +356,35 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
       });
     });
   });
+  describe( "Testing 'getTaskOptions' and 'toArgs' with options the task does not know (#145)", () => {
+    const circular = { };
+    circular.self  = circular;
+
+    // task stub: provides only 'options()'
+    const taskstub = ( values ) => ({ options: () => values });
+    const expected = { config: "any.json", dryrun: false, "typedoc-plugin-markdown": true };
+
+    [ "any", { any: true }, null, () => true, circular, 1n ].forEach(( value ) => {
+      const options = { config: "any.json", dryrun: false, unknown: value };
+
+      it( `'getTaskOptions' should drop an unknown option with value ${ util.inspect( value )}`, () => {
+          expect( typedoc2md.getTaskOptions( taskstub( options ))).to.eql( expected );
+          expect( options ).to.have.key( "unknown" );             // the options of the task are not changed
+      });
+      [ { text: "the options of the task", args: [ taskstub( options ) ] },
+        { text: "parameter 'options'",     args: [ taskstub({ }), options ] }
+      ].forEach(({ text, args }) => {
+        it( `'toArgs' should drop an unknown option with value ${ util.inspect( value )} in ${ text }`, ( done ) => {
+            typedoc2md.toArgs( env.grunt, ...args )
+              .then(( result ) => {
+                expect( result ).to.eql( expected );
+                done();
+               })
+              .catch(( error ) => { done( error ); });
+        });
+      });
+    });
+  });
   describe( "Testing function 'toArgs' of module 'options/typedoc2md'", () => {
     it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {
         const errmsg  = "typedoc2md.js - Function 'toArgs': missing parameter 'grunt'.";
@@ -452,13 +481,15 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
           .to.eql({ other: "default", dryrun: "dryrun 1", [ PLUGIN ]: "markdown 2" });
     });
     it( "'toArgs' should call 'getTaskOptions', 'getDryrun', 'getConfig' and 'getMarkdown'", ( done ) => {
-        typedoc2md.getTaskOptions = ( task  ) => ({ task, dryrun: 1, config: 2, [ PLUGIN ]: 3 });
+        const calls = [];
+        typedoc2md.getTaskOptions = ( task  ) => { calls.push( task ); return { dryrun: 1, config: 2, [ PLUGIN ]: 3 }; };
         typedoc2md.getDryrun      = ( value ) => `dryrun ${ value }`;
         typedoc2md.getConfig      = ( value ) => `config ${ value }`;
         typedoc2md.getMarkdown    = ( value ) => `markdown ${ value }`;
         typedoc2md.toArgs( env.grunt, "task" )
           .then(( value ) => {
-            expect( value ).to.eql({ task: "task", dryrun: "dryrun 1", config: "config 2", [ PLUGIN ]: "markdown 3" });
+            expect( calls ).to.eql([ "task" ]);
+            expect( value ).to.eql({ dryrun: "dryrun 1", config: "config 2", [ PLUGIN ]: "markdown 3" });
             done();
            })
           .catch(( error ) => { done( error ); });
