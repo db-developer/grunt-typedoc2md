@@ -166,6 +166,14 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         expect( readPlugins([ "found" ], [], true  )).to.eql([[ "plugin", [ MD ]]]);
         expect( readPlugins([ "found" ], [], false )).to.eql([[ "plugin", []]]);
     });
+    it( "should use a string 'plugins' as a list with one entry (#154)", () => {
+        expect( readPlugins([ "found" ], "a", true  )).to.eql([[ "plugin", [ "a", MD ]]]);
+        expect( readPlugins([ "found" ], MD,  true  )).to.eql([[ "plugin", [ MD      ]]]);
+        expect( readPlugins([ "found" ], MD,  false )).to.eql([[ "plugin", []]]);
+        const [[ , plugins ]] = readPlugins([ "found" ], "a", false );
+        expect( plugins ).to.be.an( "array" );                       // 'eql' takes "a" for [ "a" ]
+        expect( plugins ).to.eql([ "a" ]);
+    });
     it( "should not change the list typedoc has found", () => {
         const found = [ "a" ];
         readPlugins( found, undefined, true );

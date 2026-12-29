@@ -141,9 +141,10 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
  *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.createReaders
  *  @param  {Object}   typedoc   the module typedoc, as returned by `getTypeDoc`
- *  @param  {string[]} [plugins] the list 'plugin' of the file named by 'config';
- *                               if null or undefined, the list typedoc has
- *                               found in its own files counts.
+ *  @param  {string|string[]} [plugins] the list 'plugin' of the file named by
+ *                               'config', or a string for a single plugin
+ *                               (#154); if null or undefined, the list typedoc
+ *                               has found in its own files counts.
  *  @param  {boolean}  [enabled] true adds the markdown plugin to the list; any
  *                               other value removes it.
  *  @return {Object[]} the readers, for the parameter 'readers' of

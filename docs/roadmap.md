@@ -55,7 +55,7 @@ planned: they follow when a bug is fixed.
 
 ### 2.1.0: plugins and checks of typedoc
 
-Both changes repair documented behavior. They are part of a minor release,
+All changes repair documented behavior. They are part of a minor release,
 because a run that succeeded by mistake before can fail afterwards.
 
 - 📦 **The checks of the typedoc option `validation` run.** typedoc reports
@@ -67,6 +67,10 @@ because a run that succeeded by mistake before can fail afterwards.
   `tsconfig.json` no longer overrides it. typedoc uses such a list only if
   the JSON file named by `config` has none
   ([#151](https://github.com/db-developer/grunt-typedoc2md/issues/151)).
+- 📦 **A single plugin can be given as a string.** The task treats a string
+  in the typedoc option `plugin` as a list with one entry, as typedoc does.
+  Before, such a plugin was not loaded, or the markdown plugin was not removed
+  ([#154](https://github.com/db-developer/grunt-typedoc2md/issues/154)).
 
 ## Known limits
 
