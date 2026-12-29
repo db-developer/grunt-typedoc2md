@@ -30,6 +30,7 @@ during a Grunt build.
   - [Build grunt-typedoc2md from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
   - [NPM integration of grunt-typedoc2md](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
+  - [Design decisions and why the project deviates from common practice](docs/design-decisions.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-typedoc2md](docs/api.index.md)
 
