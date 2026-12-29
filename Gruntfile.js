@@ -58,9 +58,11 @@ module.exports = function( grunt ) {
                                          `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
 
   // run test_package: pack build/ into dist/, install the tgz into an empty
-  // project and run the plugin there; run build first
+  // project twice (the current and the lowest supported versions of the peer
+  // dependencies) and run the plugin there; run build first
   grunt.registerTask( strings.TESTPACKAGE, [ strings.DIST,
                                              `${ strings.CLEAN    }:${ strings.PACKAGE }`,
                                              `${ strings.CALL_NPM }:${ strings.CURRENT }`,
+                                             `${ strings.CALL_NPM }:${ strings.LOWEST  }`,
                                              `${ strings.NYCMOCHA }:${ strings.PACKAGE }` ]);
 };

@@ -77,10 +77,12 @@ Node.js 24 or later is required.
 - `npx grunt dist`: `clean:dist` removes `dist/*.tgz`, then `call_npm:pack`
   runs `npm pack ./build --pack-destination ./dist`. Run `build` first: it
   creates `dist/`, which `npm pack` does not create.
-- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the latest
-  typedoc and typedoc-plugin-markdown into `src/test/tmp/package/current/`
-  and runs the tests in `src/test/package/` there. Run `build` first. It
-  needs network access. The CI and the release workflow run it.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the current
+  and with the lowest supported grunt, typedoc and typedoc-plugin-markdown
+  into `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests
+  in `src/test/package/` there. Run `build` first, and not at the same time as
+  `test`, which removes `build/`. It needs network access and takes about three
+  minutes. The CI and the release workflow run it.
 
 ## Testing Guidelines
 
