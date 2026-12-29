@@ -503,9 +503,12 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     const FINDINGS = { notExported: "NotExported", invalidLink: "NoSuchSymbol", notDocumented: "notDocumented" };
     const NAMES    = Object.keys( FINDINGS );
 
-    /** Runs the task for 'validation.ts' and resolves with the warnings of typedoc. */
+    /**
+     *  Runs the task for 'validation.ts' and resolves with the warnings of typedoc.
+     *  Without 'disableSources', typedoc also warns if git has no remote 'origin'.
+     */
     function getWarnings( options ) {
-      const grunt    = getGrunt({ entryPoints: [ `${ TMP }/validation.ts` ], ...options });
+      const grunt    = getGrunt({ entryPoints: [ `${ TMP }/validation.ts` ], disableSources: true, ...options });
       const warn     = console.warn;
       const warnings = [];
       console.warn   = ( message ) => { warnings.push( message )};
