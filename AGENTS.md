@@ -47,14 +47,15 @@ environment variable `DRYRUN` decides (`getDryrun`). typedoc writes to
   `.config/grunt/rollup.js` keeps this call in the bundle).
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
   Markdown files, `LICENSE` and `docs/`. `grunt-jsonfile` writes
-  `build/package.json` from the root `package.json` without `scripts`,
-  `devDependencies` and `peerDependencies`.
+  `build/package.json` from the root `package.json` without `scripts` and
+  `devDependencies`; it keeps `peerDependencies`.
 - Instead of the base rule: the package still contains `AGENTS.md` and
   `docs/` (see `files` in `package.json`).
-- The runtime dependencies are `typedoc` and `typedoc-plugin-markdown`, in
-  any version (`*`). Consumers get their latest versions, the tests run with
-  the versions of `package-lock.json`: run
-  `npm update typedoc typedoc-plugin-markdown` before a release.
+- There are no `dependencies`: the consuming project provides `typedoc`
+  (`>=0.27.0`), `typedoc-plugin-markdown` (`>=4.3.0`) and `grunt`
+  (`>=1.3.0`). They are peer dependencies, open upwards, and also
+  devDependencies. Every version of `typedoc-plugin-markdown` supports only
+  certain versions of `typedoc`: raise both lower bounds together.
 - The root folder of this repository is an Obsidian vault (see
   [docs/obsidian.md](docs/obsidian.md)). Move and rename its notes through
   Obsidian, so that links stay intact.
@@ -106,6 +107,6 @@ base rules are missing.
 - Never run destructive commands (recursive or forced deletes, formatting or
   disk commands), `git push --force`, `git reset --hard` or `git clean`.
 - Never commit to `main` or `master`.
-- Report vulnerabilities in the runtime dependencies `typedoc` and
-  `typedoc-plugin-markdown` and their dependencies: the task loads them at
+- Report vulnerabilities in `typedoc` and `typedoc-plugin-markdown` and
+  their dependencies: they are peer dependencies, but the task loads them at
   runtime.

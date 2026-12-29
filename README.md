@@ -39,11 +39,35 @@ during a Grunt build.
 ## requirements
 
 - Node.js \>= 24
-- Grunt 1.x
-- [typedoc](https://www.npmjs.com/package/typedoc) and
-  [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown):
-  both are dependencies of `grunt-typedoc2md` in any version (`*`), so npm
-  installs them together with the plugin.
+- Grunt \>= 1.3.0
+- [typedoc](https://www.npmjs.com/package/typedoc) \>= 0.27.0
+- [typedoc-plugin-markdown](https://www.npmjs.com/package/typedoc-plugin-markdown)
+  \>= 4.3.0
+
+Grunt, typedoc and typedoc-plugin-markdown are peer dependencies: your
+project chooses their versions, and npm installs them if they are missing.
+The lower bounds above are the oldest versions this plugin was tested with.
+Newer versions, also new major versions, are allowed but not tested; you
+use them at your own risk. If a newer typedoc offers an option that this
+plugin does not know, set it in the JSON file named by the option `config`
+(see [usage](#usage)): its content reaches typedoc unchanged, except for
+the list `plugin`.
+
+Every version of typedoc-plugin-markdown supports only certain versions of
+typedoc, 4.3.0 for example only typedoc 0.27. Update both together.
+
+If you update from version 1.x, add both packages to your
+`devDependencies`. Without an entry there, npm chooses their versions, as
+before:
+
+```bash
+npm install typedoc typedoc-plugin-markdown --save-dev
+```
+
+If Grunt reports `nodeUtil.isError is not a function`, e.g. for a target
+that does not exist, your lockfile contains an old version of Grunt's
+package `grunt-legacy-util`. Run `npm update grunt-legacy-util` to get at
+least version 2.0.2, which supports the current Node.js.
 
 ## getting started
 
@@ -238,23 +262,24 @@ The public interface of the plugin is:
 - the documented behavior: how the typedoc options are read from `config`
   and how `typedoc-plugin-markdown` is added to or removed from `plugin`,
   and that the task fails if typedoc reports an error
-- the supported Node.js and Grunt versions (see
-  [requirements](#requirements))
+- the supported versions of Node.js, Grunt, typedoc and
+  typedoc-plugin-markdown (see [requirements](#requirements))
 
 Not part of the public interface:
 
 - the modules in `src/lib/` and the API documentation generated from them
 - the log messages of the task
-- the output of typedoc and typedoc-plugin-markdown: both are dependencies
-  in any version, so their output follows their own releases
+- typedoc and typedoc-plugin-markdown themselves: their options and their
+  output come with the versions your project uses
 
 Changes are classified as follows:
 
 - **Major:** removing or renaming the task or an option; changing a
   documented default or the documented behavior, except for a shared
-  environment variable (see Minor); restricting the versions of typedoc
-  or typedoc-plugin-markdown; raising the minimum Node.js or Grunt
-  version.
+  environment variable (see Minor); raising the minimum version of
+  Node.js, Grunt, typedoc or typedoc-plugin-markdown (the lower bound of
+  a peer dependency); moving a package from `dependencies` to
+  `peerDependencies`.
 - **Minor:** new options, additional accepted values for an option;
   marking an option as deprecated without removing it; reading an
   environment variable that all db-developer Grunt plugins share, such as
@@ -273,11 +298,6 @@ part of the public interface, a minor release marks it as deprecated, in
 this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
 Issues for a breaking change carry the label `breaking`.
 
-Deprecated at the moment:
-
-- `typedoc` and `typedoc-plugin-markdown` as dependencies of this plugin:
-  with version 2.0.0 they become peer dependencies, so your project chooses
-  their versions. You can add both to your `devDependencies` today
-- Grunt versions before 1.3.0: version 2.0.0 requires Grunt 1.3.0 or later
+Nothing is deprecated at the moment.
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

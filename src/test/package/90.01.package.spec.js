@@ -9,6 +9,7 @@
  *
  *//*
  *  Issues:
+ *  - #66 feat!: declare typedoc, typedoc-plugin-markdown and grunt as peer dependencies, open upwards
  *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
  *  - #77 feat: switch on dryrun with the environment variable DRYRUN
  *  - #91 fix: the published package cannot load TypeDoc
@@ -27,11 +28,11 @@
  */
 "use strict";
 
-const fs                     = require( "node:fs"            );
-const path                   = require( "node:path"          );
-const { spawnSync }          = require( "node:child_process" );
-const expect                 = require( "expect.js"          );
-const { name, dependencies } = require( "../../../package.json" );
+const fs                         = require( "node:fs"            );
+const path                       = require( "node:path"          );
+const { spawnSync }              = require( "node:child_process" );
+const expect                     = require( "expect.js"          );
+const { name, peerDependencies } = require( "../../../package.json" );
 
 /**
  *  The empty project with the installed plugin.
@@ -91,7 +92,16 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
       expect( fs.existsSync( path.join( plugin, "lib",   "index.js" ))).to.be( true );
   });
 
-  for ( const dependency of [ "grunt", ...Object.keys( dependencies )]) {
+  it( "'package.json' should name 'grunt', 'typedoc' and 'typedoc-plugin-markdown' as peer dependencies only (#66)", function () {
+      const pkgjson = JSON.parse( fs.readFileSync( path.join( plugin, "package.json" ), "utf8" ));
+      expect( pkgjson.peerDependencies ).to.eql({ "grunt":                   ">=1.3.0",
+                                                  "typedoc":                 ">=0.27.0",
+                                                  "typedoc-plugin-markdown": ">=4.3.0" });
+      expect( pkgjson.dependencies     ).to.be( undefined );
+      expect( pkgjson.devDependencies  ).to.be( undefined );
+  });
+
+  for ( const dependency of Object.keys( peerDependencies )) {
     it( `'${ dependency }' should resolve inside the empty project (#74)`, function () {
         const file = require.resolve( dependency, { paths: [ plugin ]});
         expect( file.startsWith( path.join( CWD, "node_modules", dependency ) + path.sep )).to.be( true );
