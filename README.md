@@ -139,7 +139,8 @@ existing folder `out` stays as it is. Warnings of typedoc do not make the
 task fail.
 
 Further typedoc plugins are listed in `plugin` in the JSON file given by
-`config`, not in the task options.
+`config`, not in the task options. As in typedoc itself, a single plugin can
+also be given as a string.
 
 The following example assumes that the grunt plugin `load-grunt-config` is
 used. Alternatively, the configuration can of course be written into

@@ -37,6 +37,14 @@ This file records every change that affects users of the package, including chan
 - A failing task passes its error on to Grunt: the warning names the reason,
   and `--stack` shows where the error occurred (#145)
 
+### Fixed
+
+- A typedoc option `plugin` that is a string is treated as a list with one
+  entry, as typedoc does. Before, the task replaced the string, so the plugin
+  was not loaded, and with `typedoc-plugin-markdown: false` the string
+  `"typedoc-plugin-markdown"` was not removed. A run that succeeded by mistake
+  can fail now if the plugin cannot be loaded or reports an error (#154)
+
 ## [2.0.1] - 2026-12-29
 
 ### Changed
