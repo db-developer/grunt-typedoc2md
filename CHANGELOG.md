@@ -65,6 +65,11 @@ This file records every change that affects users of the package, including chan
   says that relative paths in this file start at the current working
   directory, that `extends` is not supported, and how to use an existing
   typedoc configuration that needs either (#157)
+- A dry run, and a run with `--verbose`, logs the list `plugin` with
+  `typedoc-plugin-markdown` added or removed, as the task passes it to
+  typedoc; before, it logged the list of the JSON file. `README.md` says that
+  a dry run does not show what only typedoc's own configuration files
+  contain (#159)
 
 ## [2.0.1] - 2026-12-29
 

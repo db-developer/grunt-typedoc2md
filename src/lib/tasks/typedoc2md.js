@@ -178,6 +178,10 @@ module.exports.createReaders = function createReaders( typedoc, plugins, enabled
  *  so relative paths start at the current working directory, and 'extends' is
  *  an unknown option.
  *
+ *  The typedoc options are logged with the list 'plugin' as `setMarkdownPlugin`
+ *  changes it (#159). What typedoc finds in its own configuration files is not
+ *  part of the message: they are read only when typedoc runs.
+ *
  *  It is also rejected if typedoc has logged an error; warnings do not change
  *  the result. typedoc itself only logs its errors, so they are checked after
  *  every step. Errors found before the output is written keep the folder 'out'
@@ -207,9 +211,12 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
   const typedoc = await module.exports.getTypeDoc( grunt );
   const config  = module.exports.readJSON( grunt, obj.config ) || { };
   delete config.$schema;                                // for editors only, no typedoc option
-  const logmsg  = `Will execute: typedoc with config ${ JSON.stringify( config ) }`;
 
   if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT ); }
+
+  // a copy: a list 'plugin' added to 'config' itself would replace the one of typedoc's own files
+  const logged  = module.exports.setMarkdownPlugin( structuredClone( config ), obj[ _STRINGS.PLUGIN ]);
+  const logmsg  = `Will execute: typedoc with config ${ JSON.stringify( logged ) }`;
 
   if ( obj.dryrun === true ) {
        grunt.log.ok( logmsg );

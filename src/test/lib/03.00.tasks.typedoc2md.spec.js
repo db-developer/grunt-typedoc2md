@@ -782,21 +782,46 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         const obj = { config: "any.json", dryrun: true, [ PLUGIN ]: true };
         tasks.getTypeDoc        = async () => typedocstub();
         tasks.readJSON          = () => ({ out: "out" });
-        tasks.setMarkdownPlugin = () => { calls.push([ "setMarkdownPlugin" ]); };
         tasks.executeTypeDoc2MD( gruntstub(), undefined, obj )
           .then(( value ) => {
             expect( value ).to.be( obj );
-            expect( calls ).to.eql([[ "log.ok", "Will execute: typedoc with config {\"out\":\"out\"}" ]]);
+            expect( calls ).to.eql([[ "log.ok", `Will execute: typedoc with config {"out":"out","plugin":["${ PLUGIN }"]}` ]]);
             done();
            })
           .catch(( error ) => { done( error ); });
     });
+
+    // the message shows the list 'plugin' that applies; 'createReaders' still
+    // gets the one of the file, because without it the list of typedoc counts
+    const PLUGINS = [
+      { enabled: true,  plugin: undefined,       logged: [ PLUGIN ]      },
+      { enabled: true,  plugin: [ "a" ],         logged: [ "a", PLUGIN ] },
+      { enabled: true,  plugin: "a",             logged: [ "a", PLUGIN ] },
+      { enabled: false, plugin: undefined,       logged: undefined       },
+      { enabled: false, plugin: [ PLUGIN, "a" ], logged: [ "a" ]         }
+    ];
+    for ( const { enabled, plugin, logged } of PLUGINS ) {
+      for ( const [ dryrun, log ] of [[ false, "verbose.ok" ], [ true, "log.ok" ]]) {
+        it( `'executeTypeDoc2MD' should log the plugins ${ JSON.stringify( logged )} for ${ JSON.stringify( plugin )} with '${ PLUGIN }: ${ enabled }', if 'dryrun' is ${ dryrun } (#159)`, ( done ) => {
+            tasks.getTypeDoc    = async () => typedocstub();
+            tasks.readJSON      = () => structuredClone({ out: "out", plugin });
+            tasks.createReaders = ( typedoc, plugins ) => { calls.push([ "createReaders", JSON.stringify( plugins )]); return "readers"; };
+            tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", dryrun, [ PLUGIN ]: enabled })
+              .then(() => {
+                expect( calls[ 0 ]).to.eql([ log, `Will execute: typedoc with config ${ JSON.stringify({ out: "out", plugin: logged })}` ]);
+                expect( calls[ 1 ]).to.eql( dryrun ? undefined : [ "createReaders", JSON.stringify( plugin )]);
+                done();
+               })
+              .catch(( error ) => { done( error ); });
+        });
+      }
+    }
     for ( const [ dryrun, log ] of [[ false, "verbose.ok" ], [ true, "log.ok" ]]) {
       it( `'executeTypeDoc2MD' should neither log '$schema' nor pass it to typedoc, if 'dryrun' is ${ dryrun } (#157)`, ( done ) => {
           tasks.getTypeDoc    = async () => typedocstub();
           tasks.readJSON      = () => ({ $schema: "any", out: "out", name: "any" });
           tasks.createReaders = () => "readers";
-          tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", dryrun, [ PLUGIN ]: true })
+          tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", dryrun, [ PLUGIN ]: false })
             .then(() => {
               expect( calls[ 0 ]).to.eql([ log, "Will execute: typedoc with config {\"out\":\"out\",\"name\":\"any\"}" ]);
               expect( calls[ 1 ]).to.eql( dryrun ? undefined : [ "bootstrap", { out: "out", name: "any" }, "readers" ]);

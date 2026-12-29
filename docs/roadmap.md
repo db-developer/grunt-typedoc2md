@@ -80,6 +80,8 @@ because a run that succeeded by mistake before can fail afterwards.
   not at the folder of the file, and `extends` is not supported. A file that
   needs either can be named in the typedoc option `options` (see
   [usage](../README.md#usage)).
+- A dry run does not read typedoc's own configuration files, so it does not
+  show options and plugins that only they contain.
 - typedoc lists modules only if there are several entry points (see
   [overview of all modules](../README.md#overview-of-all-modules)).
 - typedoc empties the output folder before it writes. If an error occurs
