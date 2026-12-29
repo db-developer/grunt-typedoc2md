@@ -29,7 +29,7 @@ the Grunt tasks of the same name.
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` (runs `call_rollup`) | Package root `build/`: bundled entry module, the other files of the package and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-typedoc2md-<version>.tgz`; run `build` first |
 | `test_package` | `dist`, `clean:package`, `call_npm:current`, `call_npm:lowest`, `nyc_mocha:package` | Packs `build/` and tests the packed plugin with the current and with the lowest supported versions of `grunt`, `typedoc` and `typedoc-plugin-markdown` (see [Testing](#testing)); run `build` first |
-| `all` | `test`, `docs`, `build`, `dist` | The tasks above except `test_package`; also the default task (`npx grunt`) |
+| `all` | `test`, `docs`, `build`, `test_package` | Everything above; also the default task (`npx grunt`) |
 
 ## Testing
 
