@@ -24,8 +24,11 @@ the documentation is complete, and a run that fails should say why.
   installation.
 - `typedoc-plugin-markdown` is added to the typedoc plugins by default;
   switched off, typedoc writes its own HTML.
-- The task fails if typedoc reports an error, or if its option `config` is
-  missing or invalid; the message names the reason.
+- typedoc, typedoc-plugin-markdown and Grunt are peer dependencies, open
+  upwards: the project that uses the plugin chooses their versions.
+- The task checks its options before it does any work. It fails if one is
+  missing or invalid, or if typedoc reports an error; the message names the
+  reason.
 - A dry run, switched on by the option `dryrun` or the environment variable
   `DRYRUN`, shows the typedoc options without running typedoc.
 - The JSON file must name the output folder, because typedoc empties this
@@ -40,20 +43,7 @@ The README, section [versioning](../README.md#versioning), defines what a
 major, a minor and a patch release may change. Patch releases are not
 planned: they follow when a bug is fixed.
 
-| Version | Kind | Topic | State |
-| --- | --- | --- | --- |
-| 2.0.0 | major | peer dependencies, checked options | announced |
-
-### 2.0.0: peer dependencies and checked options
-
-- **typedoc, typedoc-plugin-markdown and Grunt become peer dependencies.**
-  Your project chooses their versions, also new major versions. Deprecated
-  since 1.1.0. To prepare, add typedoc and typedoc-plugin-markdown to your
-  `devDependencies` and use Grunt 1.3.0 or later ([#66](https://github.com/db-developer/grunt-typedoc2md/issues/66)).
-- **Invalid values of `typedoc-plugin-markdown` and `dryrun` make the task
-  fail.** Values other than `true` and `false` are silently accepted today.
-  Deprecated since 1.1.0. To prepare, use only `true` and `false`
-  ([#114](https://github.com/db-developer/grunt-typedoc2md/issues/114)).
+None yet.
 
 ## Known limits
 
