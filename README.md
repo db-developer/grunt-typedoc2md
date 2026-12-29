@@ -143,6 +143,20 @@ on by default.
 Further typedoc plugins are listed in `plugin` in the JSON file given by
 `config`, not in the task options.
 
+typedoc also reads its own configuration files: an options file such as
+`typedoc.json` in the current working directory, and `typedocOptions` in
+`package.json` and `tsconfig.json`. An option in the JSON file given by
+`config` wins over the same option there. For the plugins this means:
+
+- If the JSON file given by `config` contains `plugin`, typedoc loads this
+  list. Otherwise it loads the list from its own configuration files.
+- The option `typedoc-plugin-markdown` adds the markdown plugin to that list
+  or removes it, wherever the list comes from.
+
+typedoc does not know the options of a plugin that it does not load, and the
+task fails if one of the files sets such an option. With
+`typedoc-plugin-markdown: false`, for example, no file may set `mergeReadme`.
+
 The following example assumes that the grunt plugin `load-grunt-config` is
 used. Alternatively, the configuration can of course be written into
 `Gruntfile.js`.

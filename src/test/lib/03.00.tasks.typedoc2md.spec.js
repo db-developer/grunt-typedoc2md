@@ -14,6 +14,11 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
   const tasks   = require( "../../lib/tasks/typedoc2md"   );
 
   describe( "Testing exports of module 'typedoc2md'", () => {
+    it( "Function 'createReaders' should exist (#151)", () => {
+        expect( tasks.createReaders     ).not.to.be( undefined  );
+        expect( tasks.createReaders     ).not.to.be( null       );
+        expect( tasks.createReaders     ).to.be.a(   "function" );
+    });
     it( "Function 'createTaskFunction' should exist (#145)", () => {
         expect( tasks.createTaskFunction ).not.to.be( undefined  );
         expect( tasks.createTaskFunction ).not.to.be( null       );
@@ -90,6 +95,95 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     });
     it( "should not add a list of plugins, if 'config' has none and 'enabled' is false", () => {
         expect( tasks.setMarkdownPlugin({ out: "x" }, false )).to.eql({ out: "x" });
+    });
+  });
+  describe( "Testing function 'createReaders' of module 'typedoc2md' (#151)", () => {
+    const MD       = "typedoc-plugin-markdown";
+    const original = tasks.setMarkdownPlugin;
+
+    afterEach(() => { tasks.setMarkdownPlugin = original; });
+
+    /** Returns a stub of typedoc with the classes of its option readers. */
+    function readersstub() {
+      return { TypeDocReader:     class { order = 100; },
+               PackageJsonReader: class { order = 150; },
+               TSConfigReader:    class { order = 200; }};
+    }
+    /** Runs the last reader after typedoc has found the list 'found'; returns the values it sets. */
+    function readPlugins( found, plugins, enabled ) {
+      const values  = [];
+      const options = { getValue: ( name    ) => ( name === "plugin" ? found : undefined ),
+                        setValue: ( ...args ) => { values.push( args ); }};
+      tasks.createReaders( readersstub(), plugins, enabled ).pop().read( options );
+      return values;
+    }
+    [ undefined, null ].forEach(( value ) => {
+      it( `should throw a TypeError if parameter 'typedoc' is ${ value }`, () => {
+          expect(() => { tasks.createReaders( value, [], true ); }).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+          });
+      });
+      it( `should keep the list typedoc has found if parameter 'plugins' is ${ value }`, () => {
+          expect( readPlugins([ "a" ],     value, true  )).to.eql([[ "plugin", [ "a", MD ]]]);
+          expect( readPlugins([ "a", MD ], value, false )).to.eql([[ "plugin", [ "a"     ]]]);
+          expect( readPlugins([],          value, true  )).to.eql([[ "plugin", [ MD      ]]]);
+          expect( readPlugins([],          value, false )).to.eql([[ "plugin", []]]);
+      });
+      it( `should remove the markdown plugin if parameter 'enabled' is ${ value }`, () => {
+          expect( readPlugins([], [ "a", MD ], value )).to.eql([[ "plugin", [ "a" ]]]);
+      });
+    });
+    it( "should use the list 'plugins' instead of the list typedoc has found", () => {
+        expect( readPlugins([ "found" ],     [ "a", "b" ], true  )).to.eql([[ "plugin", [ "a", "b", MD ]]]);
+        expect( readPlugins([ "found", MD ], [ "a", MD  ], false )).to.eql([[ "plugin", [ "a"          ]]]);
+    });
+    it( "should use an empty list 'plugins', too", () => {
+        expect( readPlugins([ "found" ], [], true  )).to.eql([[ "plugin", [ MD ]]]);
+        expect( readPlugins([ "found" ], [], false )).to.eql([[ "plugin", []]]);
+    });
+    it( "should not change the list typedoc has found", () => {
+        const found = [ "a" ];
+        readPlugins( found, undefined, true );
+        expect( found ).to.eql([ "a" ]);
+    });
+    it( "should call 'setMarkdownPlugin' with the list and 'enabled'", () => {
+        const calls = [];
+        tasks.setMarkdownPlugin = ( ...args ) => { calls.push( args ); return { plugin: [ "changed" ]}; };
+        expect( readPlugins([], [ "a" ], "enabled" )).to.eql([[ "plugin", [ "changed" ]]]);
+        expect( calls ).to.eql([[{ plugin: [ "a" ]}, "enabled" ]]);
+    });
+    it( "should pass the error of 'setMarkdownPlugin' on", () => {
+        const expected = new Error( "error of setMarkdownPlugin" );
+        tasks.setMarkdownPlugin = () => { throw expected; };
+        expect(() => { readPlugins([], [], true ); }).to.throwException(( error ) => {
+          expect( error ).to.be( expected );
+        });
+    });
+    it( "should return the default readers of typedoc and an own reader", () => {
+        const stub    = readersstub();
+        const readers = tasks.createReaders( stub, [], true );
+        expect( readers.length ).to.be( 4 );
+        expect( readers[ 0 ]).to.be.a( stub.TypeDocReader     );
+        expect( readers[ 1 ]).to.be.a( stub.PackageJsonReader );
+        expect( readers[ 2 ]).to.be.a( stub.TSConfigReader    );
+        expect( readers[ 3 ].name ).to.be( "grunt-typedoc2md" );
+        expect( readers[ 3 ].read ).to.be.a( "function" );
+    });
+    it( "should let the own reader run after the readers of the installed typedoc", ( done ) => {
+        tasks.getTypeDoc()
+          .then(( typedoc ) => {
+            const readers = tasks.createReaders( typedoc, [], true );
+            const own     = readers.pop();
+            readers.forEach(({ name, order }) => {
+              expect( name  ).to.be.a( "string" );
+              expect( order ).to.be.lessThan( own.order );
+            });
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    }).timeout( 5000 );
+    it( "should keep the own reader out of the packages of a project", () => {
+        expect( tasks.createReaders( readersstub(), [], true ).pop().supportsPackages ).to.be( false );
     });
   });
   describe( "Testing function 'getTypeDoc' of module 'typedoc2md'", () => {
@@ -391,6 +485,37 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
            })
           .catch(( error ) => { done( error )});
     }).timeout( 40000 );
+
+    // typedoc reads further files on its own; the typedoc options 'options' and
+    // 'tsconfig' name them, so no such file is needed in the project root
+    const PLUGIN = "typedoc-plugin-markdown";
+    const FILES  = [
+      { option: "options",  name: "typedoc.json",  getContent: ( plugin ) => ({ plugin })},
+      { option: "tsconfig", name: "tsconfig.json", getContent: ( plugin ) => ({ typedocOptions: { plugin }, files: [ "../index.ts" ]})}
+    ];
+    const LISTS  = [
+      { enabled: true,  plugin: [],         file: "README.md",  other: "index.html" },
+      { enabled: false, plugin: [ PLUGIN ], file: "index.html", other: "README.md"  }
+    ];
+    for ( const { option, name, getContent } of FILES ) {
+      for ( const { enabled, plugin, file, other } of LISTS ) {
+        it( `should write '${ file }' with '${ PLUGIN }: ${ enabled }', if '${ name }' has the list ${ JSON.stringify( plugin )} (#151)`, ( done ) => {
+            const dir   = `${ TMP }/optionfiles`;
+            const out   = `${ dir }/docs`;
+            const grunt = getGrunt({ entryPoints: [ `${ TMP }/index.ts` ], out, [ option ]: `${ dir }/${ name }` });
+            fs.mkdirSync( dir, { recursive: true });
+            fs.writeFileSync( `${ dir }/${ name }`, JSON.stringify( getContent( plugin )));
+            expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", [ PLUGIN ]: enabled })
+                                .then((  value ) => {
+                                  expect( fs.existsSync( `${ out }/${ file  }` )).to.be( true  );
+                                  expect( fs.existsSync( `${ out }/${ other }` )).to.be( false );
+                                  done();
+                                 })
+                                .catch(( error ) => { done( error )});
+                         }).not.to.throwException();
+        }).timeout( 40000 );
+      }
+    }
   });
   describe( "Testing function 'runTaskTypeDoc2MD' of module 'typedoc2md'", () => {
     it( "should be callable without parameters but get rejected", ( done ) => {
@@ -535,27 +660,28 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                     convert:         async (         ) => { calls.push([ "convert" ]); return "project"; },
                     validate:        ( project       ) => { calls.push([ "validate", project ]); },
                     generateOutputs: async ( project ) => { calls.push([ "generateOutputs", project ]); return "result"; }};
-      return { Application: { bootstrapWithPlugins: async ( config ) => { calls.push([ "bootstrap", config ]); return app; }}};
+      return { Application: { bootstrapWithPlugins: async ( ...args ) => { calls.push([ "bootstrap", ...args ]); return app; }}};
     }
 
     // every test replaces functions of the module; the originals are restored afterwards
     beforeEach(() => { calls = []; });
     afterEach(()  => { Object.assign( tasks, originals ); });
 
-    it( "'executeTypeDoc2MD' should call 'getTypeDoc', 'readJSON' and 'setMarkdownPlugin' and log with 'verbose'", ( done ) => {
-        const grunt = gruntstub();
-        tasks.getTypeDoc        = async ( ...args ) => { calls.push([ "getTypeDoc", ...args ]); return typedocstub(); };
-        tasks.readJSON          = ( ...args ) => { calls.push([ "readJSON", ...args ]); return { out: "out" }; };
-        tasks.setMarkdownPlugin = ( config, enabled ) => { calls.push([ "setMarkdownPlugin", enabled ]); config.changed = true; };
+    it( "'executeTypeDoc2MD' should call 'getTypeDoc', 'readJSON' and 'createReaders' and log with 'verbose'", ( done ) => {
+        const grunt   = gruntstub();
+        const typedoc = typedocstub();
+        tasks.getTypeDoc        = async ( ...args ) => { calls.push([ "getTypeDoc", ...args ]); return typedoc; };
+        tasks.readJSON          = ( ...args ) => { calls.push([ "readJSON", ...args ]); return { out: "out", plugin: [ "a" ]}; };
+        tasks.createReaders     = ( ...args ) => { calls.push([ "createReaders", ...args ]); return "readers"; };
         tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", dryrun: false, [ PLUGIN ]: "enabled" })
           .then(( value ) => {
             expect( value ).to.be( "result" );
             expect( calls ).to.eql([
               [ "getTypeDoc",        grunt                           ],
               [ "readJSON",          grunt, "any.json"               ],
-              [ "verbose.ok",        "Will execute: typedoc with config {\"out\":\"out\"}" ],
-              [ "setMarkdownPlugin", "enabled"                       ],
-              [ "bootstrap",         { out: "out", changed: true }   ],
+              [ "verbose.ok",        "Will execute: typedoc with config {\"out\":\"out\",\"plugin\":[\"a\"]}" ],
+              [ "createReaders",     typedoc, [ "a" ], "enabled"     ],
+              [ "bootstrap",         { out: "out" }, "readers"       ],
               [ "convert"                                            ],
               [ "validate",          "project"                       ],
               [ "generateOutputs",   "project"                       ]
@@ -577,7 +703,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
            })
           .catch(( error ) => { done( error ); });
     });
-    [ "getTypeDoc", "readJSON", "setMarkdownPlugin" ].forEach(( name ) => {
+    [ "getTypeDoc", "readJSON", "createReaders" ].forEach(( name ) => {
       it( `'executeTypeDoc2MD' should get rejected with the error of '${ name }' before typedoc runs`, ( done ) => {
           const expected = new Error( `error of ${ name }` );
           tasks.getTypeDoc = async () => typedocstub();
