@@ -22,6 +22,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking:** requires Grunt 1.3.0, typedoc 0.27.0 and
+  typedoc-plugin-markdown 4.3.0 or later. The three are peer dependencies,
+  open upwards: your project chooses their versions; npm installs them if
+  they are missing. Newer versions, also new major versions, are allowed
+  but not tested. Before, typedoc and typedoc-plugin-markdown were
+  dependencies in any version. To update, add both to your
+  `devDependencies` (#66)
 - **Breaking:** the options `typedoc-plugin-markdown` and `dryrun` accept only
   `true` and `false`; `undefined` and `null` still count as not set. Any
   other value makes the task fail before it does any work, also strings
