@@ -10,6 +10,7 @@
 * [grunt-typedoc2md/options](api.md/options/index.md#module_grunt-typedoc2md/options)
     * [.toArgs(grunt, task, [options])](api.md/options/index.md#module_grunt-typedoc2md/options.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
 * [grunt-typedoc2md/options/typedoc2md](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md)
+    * [.checkBoolean(option, value)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md.checkBoolean) ⇒ <code>boolean</code> \| <code>undefined</code>
     * [.getOptions()](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md.getOptions) ⇒ <code>Object</code>
     * [.getConfig(value)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md.getConfig) ⇒ <code>string</code>
     * [.getDryrun([value])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md.getDryrun) ⇒ <code>boolean</code>

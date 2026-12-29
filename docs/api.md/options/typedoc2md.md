@@ -6,12 +6,31 @@
 
 
 * [grunt-typedoc2md/options/typedoc2md](#module_grunt-typedoc2md/options/typedoc2md)
+    * [.checkBoolean(option, value)](#module_grunt-typedoc2md/options/typedoc2md.checkBoolean) ⇒ <code>boolean</code> \| <code>undefined</code>
     * [.getOptions()](#module_grunt-typedoc2md/options/typedoc2md.getOptions) ⇒ <code>Object</code>
     * [.getConfig(value)](#module_grunt-typedoc2md/options/typedoc2md.getConfig) ⇒ <code>string</code>
     * [.getDryrun([value])](#module_grunt-typedoc2md/options/typedoc2md.getDryrun) ⇒ <code>boolean</code>
     * [.getMarkdown([value])](#module_grunt-typedoc2md/options/typedoc2md.getMarkdown) ⇒ <code>boolean</code>
     * [.getTaskOptions(task)](#module_grunt-typedoc2md/options/typedoc2md.getTaskOptions) ⇒ <code>Object</code>
     * [.toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
+
+
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.checkBoolean"></a>
+
+### grunt-typedoc2md/options/typedoc2md.checkBoolean(option, value) ⇒ <code>boolean</code> \| <code>undefined</code>
+> Checks an option that is either `true` or `false` (#114).
+
+**Returns**: <code>boolean</code> \| <code>undefined</code> - the value; `undefined` if the option is not
+                          set (`undefined` or `null`)  
+**Throws**:
+
+- <code>TypeError</code> If `value` is anything else.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| option | <code>string</code> | the name of the option, for the message |
+| value | <code>\*</code> | the value of the option |
 
 
 <br><a name="module_grunt-typedoc2md/options/typedoc2md.getOptions"></a>

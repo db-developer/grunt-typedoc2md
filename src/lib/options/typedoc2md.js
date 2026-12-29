@@ -48,14 +48,14 @@ const _DRYRUN_ENV = { "true": true, "false": false };
 /**
  *  Checks an option that is either `true` or `false` (#114).
  *
+ *  @function module:grunt-typedoc2md/options/typedoc2md.checkBoolean
  *  @param  {string} option  the name of the option, for the message
  *  @param  {*}      value   the value of the option
  *  @return {boolean|undefined} the value; `undefined` if the option is not
  *                           set (`undefined` or `null`)
  *  @throws {TypeError}      If `value` is anything else.
- *  @ignore
  */
-function _checkBoolean( option, value ) {
+module.exports.checkBoolean = function checkBoolean( option, value ) {
   if (( value === undefined ) || ( value === null )) { return undefined; }
   if ( typeof value !== "boolean" ) {
        throw new TypeError( `Invalid value for option '${ option }': ${ _STRINGS.ERROR_MSG_INVALID_BOOLEAN } ${ util.inspect( value )}` );
@@ -118,7 +118,7 @@ module.exports.getConfig = function getConfig( value ) {
  *                        nor `""`.
  */
 module.exports.getDryrun = function getDryrun( value ) {
-  const option = _checkBoolean( _STRINGS.DRYRUN, value );
+  const option = module.exports.checkBoolean( _STRINGS.DRYRUN, value );
   if ( option !== undefined ) { return option; }
 
   const env = process.env.DRYRUN;
@@ -139,7 +139,7 @@ module.exports.getDryrun = function getDryrun( value ) {
  *  @throws {TypeError}   If `value` is neither `true` nor `false`.
  */
 module.exports.getMarkdown = function getMarkdown( value ) {
-  return _checkBoolean( _STRINGS.PLUGIN, value ) ?? module.exports.getOptions()[ _STRINGS.PLUGIN ];
+  return module.exports.checkBoolean( _STRINGS.PLUGIN, value ) ?? module.exports.getOptions()[ _STRINGS.PLUGIN ];
 }
 
 /**

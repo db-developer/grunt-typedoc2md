@@ -42,6 +42,11 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
   }
 
   describe( "Testing exports of module 'options/typedoc2md'", () => {
+    it( "Function 'checkBoolean' should exist (#145)", () => {
+        expect( typedoc2md.checkBoolean   ).not.to.be( undefined  );
+        expect( typedoc2md.checkBoolean   ).not.to.be( null       );
+        expect( typedoc2md.checkBoolean   ).to.be.a(   "function" );
+    });
     it( "Function 'getConfig' should exist (#113)", () => {
         expect( typedoc2md.getConfig      ).not.to.be( undefined  );
         expect( typedoc2md.getConfig      ).not.to.be( null       );
@@ -93,6 +98,28 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
           expect( value[ "typedoc-plugin-markdown" ]).not.to.be( null      );
           expect( value[ "typedoc-plugin-markdown" ]).to.be.a(   "boolean" );
           expect( value[ "typedoc-plugin-markdown" ]).to.be.ok();
+      });
+    });
+  });
+  describe( "Testing function 'checkBoolean' of module 'options/typedoc2md' (#145)", () => {
+    [ undefined, null ].forEach(( value ) => {
+      it( `should return undefined for ${ value }, because the option is not set`, () => {
+          expect( typedoc2md.checkBoolean( "any", value )).to.be( undefined );
+      });
+    });
+    [ true, false ].forEach(( value ) => {
+      it( `should return ${ value } unchanged`, () => {
+          expect( typedoc2md.checkBoolean( "any", value )).to.be( value );
+      });
+    });
+    INVALID_BOOLEAN.forEach(( value ) => {
+      it( `should throw a TypeError for ${ util.inspect( value )}`, () => {
+          expectTypeError(() => { typedoc2md.checkBoolean( "any", value ); }, `${ MSG_BOOL( "any" )} ${ util.inspect( value )}` );
+      });
+    });
+    [ undefined, null ].forEach(( option ) => {
+      it( `should name the option in the message as it is, if parameter 'option' is ${ option }`, () => {
+          expectTypeError(() => { typedoc2md.checkBoolean( option, 1 ); }, `${ MSG_BOOL( option )} 1` );
       });
     });
   });
@@ -404,6 +431,11 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
     // every test replaces functions of the module; the originals are restored afterwards
     afterEach(() => { Object.assign( typedoc2md, originals ); });
 
+    it( "'getDryrun' and 'getMarkdown' should check their option with 'checkBoolean' (#145)", () => {
+        typedoc2md.checkBoolean = ( option, value ) => `${ option } ${ value }`;
+        expect( typedoc2md.getDryrun(   1 )).to.be( "dryrun 1"     );
+        expect( typedoc2md.getMarkdown( 2 )).to.be( `${ PLUGIN } 2` );
+    });
     it( "'getDryrun' should take the default from 'getOptions'", () => {
         typedoc2md.getOptions = () => ({ dryrun: "default" });
         expect( typedoc2md.getDryrun()).to.be( "default" );
