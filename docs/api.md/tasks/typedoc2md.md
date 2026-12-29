@@ -11,6 +11,7 @@
     * [.getTypeDoc([grunt], [pkg])](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
+    * [.createReaders(typedoc, [plugins])](#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.runTaskTypeDoc2MD(grunt, task)](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
@@ -60,6 +61,32 @@
 | --- | --- | --- |
 | [config] | <code>Object</code> | typedoc options; changed in place. If it is                              null or undefined, a new object is used. |
 | [enabled] | <code>boolean</code> | true adds the markdown plugin (once); any                              other value removes it. |
+
+
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.createReaders"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md.createReaders(typedoc, [plugins]) ⇒ <code>Array.&lt;Object&gt;</code>
+> Creates the option readers of a typedoc run: the default readers of typedoc
+>  and, after them, a reader that sets the list 'plugin' again.
+> 
+>  typedoc also reads its own configuration files ('typedoc.json',
+>  'package.json', 'tsconfig.json') and loads the plugins right after that. It
+>  sets the options passed to `bootstrapWithPlugins` again only later, so
+>  without the last reader a list 'plugin' in one of these files would replace
+>  the list of the task (#151). The default readers stay, because typedoc needs
+>  the compiler options of 'tsconfig.json'.
+
+**Returns**: <code>Array.&lt;Object&gt;</code> - the readers, for the parameter 'readers' of
+                    `bootstrapWithPlugins`  
+**Throws**:
+
+- <code>TypeError</code> If `typedoc` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| typedoc | <code>Object</code> | the module typedoc, as returned by `getTypeDoc` |
+| [plugins] | <code>Array.&lt;string&gt;</code> | the plugins typedoc loads; if null or undefined,                               typedoc loads none. |
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>

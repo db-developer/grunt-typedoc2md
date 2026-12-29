@@ -19,6 +19,7 @@
  *  - #100 fix: the task succeeds although typedoc reports errors
  *  - #113 fix: missing or invalid option config fails late, and not in a dry run
  *  - #114 feat!: reject invalid values of the options typedoc-plugin-markdown and dryrun
+ *  - #151 fix: a list of plugins in typedoc.json, package.json or tsconfig.json overrides the task
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -245,6 +246,89 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
         const result = runTarget( cwd, "missing" );
         expect( result.status ).not.to.be( 0 );
         expect( result.output ).to.contain( "Required config property \"typedoc2md.missing\" missing" );
+    });
+
+    // typedoc reads 'typedoc.json', 'package.json' and 'tsconfig.json' of a
+    // project on its own; a list 'plugin' there must not replace the list of
+    // the task. Every test starts with a fresh copy of the project.
+    describe( "in a project with configuration files of typedoc (#151)", function () {
+      const FILES    = "optionfiles";
+      const MARKDOWN = "typedoc-plugin-markdown";
+      const OTHER    = "./other.mjs";
+      const LOADED   = "The other plugin is loaded.";
+      const dir      = path.join( cwd, FILES );
+      const readJSON = ( file ) => JSON.parse( fs.readFileSync( path.join( dir, file ), "utf8" ));
+      const written  = ( file ) => fs.existsSync( path.join( dir, "docs", file ));
+
+      /**
+       *  Writes typedoc options to a configuration file of the project; its
+       *  other content is kept.
+       *
+       *  @param  {string} file    'typedoc.json', 'package.json' or 'tsconfig.json'
+       *  @param  {Object} options the typedoc options
+       */
+      function addOptions( file, options ) {
+        const content = file === "typedoc.json" ? options : { ...readJSON( file ), typedocOptions: options };
+        fs.writeFileSync( path.join( dir, file ), JSON.stringify( content, null, 2 ));
+      }
+
+      beforeEach( function () {
+        fs.rmSync( dir, { recursive: true, force: true });
+        fs.cpSync( path.join( TEMPLATEDIR, FILES ), dir, { recursive: true });
+      });
+
+      for ( const file of [ "typedoc.json", "package.json", "tsconfig.json" ]) {
+        it( `Target 'separate' should write Markdown and not load the plugin that only '${ file }' lists (#151)`, function () {
+            addOptions( file, { plugin: [ OTHER ]});
+            const result = runTarget( dir, "separate" );
+            expect( result.status ).to.be( 0 );
+            expect( written( "README.md"  )).to.be( true  );
+            expect( written( "index.html" )).to.be( false );
+            expect( result.output ).not.to.contain( LOADED );
+        });
+        it( `Target 'separatehtml' should write HTML, if '${ file }' lists the markdown plugin (#151)`, function () {
+            addOptions( file, { plugin: [ MARKDOWN ]});
+            const result = runTarget( dir, "separatehtml" );
+            expect( result.status ).to.be( 0 );
+            expect( written( "index.html" )).to.be( true  );
+            expect( written( "README.md"  )).to.be( false );
+        });
+      }
+      it( "Target 'root' should write Markdown and load the other plugin of its 'typedoc.json' (#151)", function () {
+          addOptions( "typedoc.json", { ...readJSON( "separate.json" ), plugin: [ OTHER ]});
+          const result = runTarget( dir, "root" );
+          expect( result.status ).to.be( 0 );
+          expect( written( "README.md"  )).to.be( true  );
+          expect( written( "index.html" )).to.be( false );
+          expect( result.output ).to.contain( LOADED );
+      });
+      it( "Target 'roothtml' should write HTML and load only the other plugin of its 'typedoc.json' (#151)", function () {
+          addOptions( "typedoc.json", { ...readJSON( "separate.json" ), plugin: [ OTHER, MARKDOWN ]});
+          const result = runTarget( dir, "roothtml" );
+          expect( result.status ).to.be( 0 );
+          expect( written( "index.html" )).to.be( true  );
+          expect( written( "README.md"  )).to.be( false );
+          expect( result.output ).to.contain( LOADED );
+      });
+      it( "Target 'separate' should use the compiler options of 'tsconfig.json' (#151)", function () {
+          const result = runTarget( dir, "separate" );
+          expect( result.output ).not.to.contain( "TS2307" );
+          expect( result.status ).to.be( 0 );
+          expect( written( "README.md" )).to.be( true );
+      });
+      it( "Target 'separate' should use the other typedoc options of 'typedoc.json' (#151)", function () {
+          addOptions( "typedoc.json", { name: "name from typedoc.json", plugin: [ OTHER ]});
+          const result = runTarget( dir, "separate" );
+          expect( result.status ).to.be( 0 );
+          expect( fs.readFileSync( path.join( dir, "docs", "README.md" ), "utf8" )).to.contain( "name from typedoc.json" );
+      });
+      it( "Target 'packages' should write Markdown for every package (#151)", function () {
+          const result = runTarget( dir, "packages" );
+          expect( result.status ).to.be( 0 );
+          expect( written( "a/README.md" )).to.be( true  );
+          expect( written( "b/README.md" )).to.be( true  );
+          expect( written( "index.html"  )).to.be( false );
+      });
     });
   });
 }

@@ -42,6 +42,7 @@ function _init_STRINGS() {
     ERROR_MSG_TYPEDOC_ERRORS:       `${ executetypedoc2md }: typedoc reported errors.`,
     PACKAGE:                        "typedoc",
     PLUGIN:                         "typedoc-plugin-markdown",
+    READER:                         "grunt-typedoc2md",
     STRING:                         "string"
   };
 }
@@ -51,6 +52,13 @@ function _init_STRINGS() {
  *  @ignore
  */
 const _STRINGS = _init_STRINGS();
+
+/**
+ *  Order of the own option reader. typedoc calls its readers in ascending
+ *  order; its default readers use 100, 150 and 200.
+ *  @ignore
+ */
+const _READER_ORDER = 1000;
 
 /**
  *  Tries to load typedoc package
@@ -116,6 +124,35 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
 }
 
 /**
+ *  Creates the option readers of a typedoc run: the default readers of typedoc
+ *  and, after them, a reader that sets the list 'plugin' again.
+ *
+ *  typedoc also reads its own configuration files ('typedoc.json',
+ *  'package.json', 'tsconfig.json') and loads the plugins right after that. It
+ *  sets the options passed to `bootstrapWithPlugins` again only later, so
+ *  without the last reader a list 'plugin' in one of these files would replace
+ *  the list of the task (#151). The default readers stay, because typedoc needs
+ *  the compiler options of 'tsconfig.json'.
+ *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.createReaders
+ *  @param  {Object}   typedoc   the module typedoc, as returned by `getTypeDoc`
+ *  @param  {string[]} [plugins] the plugins typedoc loads; if null or undefined,
+ *                               typedoc loads none.
+ *  @return {Object[]} the readers, for the parameter 'readers' of
+ *                     `bootstrapWithPlugins`
+ *  @throws {TypeError} If `typedoc` is missing.
+ */
+module.exports.createReaders = function createReaders( typedoc, plugins ) {
+  return [ new typedoc.TypeDocReader(),
+           new typedoc.PackageJsonReader(),
+           new typedoc.TSConfigReader(),
+           { name:             _STRINGS.READER,
+             order:            _READER_ORDER,
+             supportsPackages: false,                   // typedoc loads plugins only once, not per package
+             read:             ( options ) => { options.setValue( "plugin", plugins || []); }}];
+}
+
+/**
  *  Return a promise for executing
  *
  *  typedoc writes its default output: Markdown if the markdown plugin is
@@ -159,8 +196,9 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
 
   module.exports.setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
-  const app   = await typedoc.Application.bootstrapWithPlugins( config );
-  const check = ( ok ) => {
+  const readers = module.exports.createReaders( typedoc, config.plugin );
+  const app     = await typedoc.Application.bootstrapWithPlugins( config, readers );
+  const check   = ( ok ) => {
     if (( ! ok ) || app.logger.hasErrors()) { throw new Error( _STRINGS.ERROR_MSG_TYPEDOC_ERRORS ); }
   };
 

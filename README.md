@@ -141,6 +141,16 @@ task fail.
 Further typedoc plugins are listed in `plugin` in the JSON file given by
 `config`, not in the task options.
 
+typedoc also reads its own configuration files: an options file such as
+`typedoc.json` in the current working directory, and `typedocOptions` in
+`package.json` and `tsconfig.json`. An option in the JSON file given by
+`config` wins over the same option there. A list `plugin` in these files has
+no effect, unless `config` names the file: only the plugins from the JSON
+file given by `config` are loaded. If one of the files sets an option of a
+plugin that is not loaded, typedoc reports an unknown option and the task
+fails; list the plugin in the JSON file given by `config`, or remove the
+option.
+
 The following example assumes that the grunt plugin `load-grunt-config` is
 used. Alternatively, the configuration can of course be written into
 `Gruntfile.js`.

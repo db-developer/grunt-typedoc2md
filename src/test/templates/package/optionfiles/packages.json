@@ -1,0 +1,6 @@
+{
+  "entryPointStrategy": "packages",
+  "entryPoints":  [ "packages/*" ],
+  "out":          "./docs",
+  "readme":       "none"
+}

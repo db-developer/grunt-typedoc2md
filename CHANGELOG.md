@@ -37,6 +37,17 @@ This file records every change that affects users of the package, including chan
 - A failing task passes its error on to Grunt: the warning names the reason,
   and `--stack` shows where the error occurred (#145)
 
+### Fixed
+
+- The option `typedoc-plugin-markdown` decides about the output format also if
+  `typedoc.json`, `package.json` or `tsconfig.json` contains a list `plugin`.
+  Before, typedoc loaded the plugins of that list instead of those of the
+  task, and could write HTML instead of Markdown or the reverse. Only plugins
+  from the JSON file named by `config` are loaded now. If your project lists
+  a plugin only in one of the other files, move it to the file named by
+  `config`; otherwise it is missing, and a run that succeeded before can fail
+  because typedoc does not know the options of the plugin (#151)
+
 ## [2.0.1] - 2026-12-29
 
 ### Changed
