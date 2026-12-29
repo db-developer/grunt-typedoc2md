@@ -2,7 +2,7 @@
 // "tsconfig.json", and "typedoc.json" and "package.json", which the tests add
 // or extend. The targets take the typedoc options from a separate file
 // ("separate", "separatehtml"), from "typedoc.json" itself ("root",
-// "roothtml"), or document several packages ("packages").
+// "roothtml"), or document several packages ("packages", "packageshtml").
 "use strict";
 
 const HTML = { "typedoc-plugin-markdown": false };
@@ -14,7 +14,8 @@ module.exports = function ( grunt ) {
       separatehtml: { options: { config: "./separate.json", ...HTML }},
       root:         { options: { config: "./typedoc.json"  }},
       roothtml:     { options: { config: "./typedoc.json",  ...HTML }},
-      packages:     { options: { config: "./packages.json" }}
+      packages:     { options: { config: "./packages.json" }},
+      packageshtml: { options: { config: "./packages.json", ...HTML }}
     }
   });
 

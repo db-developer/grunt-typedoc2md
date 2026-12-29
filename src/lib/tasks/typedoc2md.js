@@ -125,31 +125,40 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
 
 /**
  *  Creates the option readers of a typedoc run: the default readers of typedoc
- *  and, after them, a reader that sets the list 'plugin' again.
+ *  and, after them, a reader that decides about the list 'plugin' (#151).
  *
  *  typedoc also reads its own configuration files ('typedoc.json',
- *  'package.json', 'tsconfig.json') and loads the plugins right after that. It
- *  sets the options passed to `bootstrapWithPlugins` again only later, so
- *  without the last reader a list 'plugin' in one of these files would replace
- *  the list of the task (#151). The default readers stay, because typedoc needs
+ *  'package.json', 'tsconfig.json'); an option in the file named by the task
+ *  option 'config' wins over them. typedoc loads the plugins right after its
+ *  readers, before it sets the options of the task again. The last reader
+ *  therefore applies this rule to the list 'plugin' in time: it takes
+ *  'plugins', or else the list typedoc has found, and calls
+ *  `setMarkdownPlugin` for it. The default readers stay, because typedoc needs
  *  the compiler options of 'tsconfig.json'.
  *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.createReaders
  *  @param  {Object}   typedoc   the module typedoc, as returned by `getTypeDoc`
- *  @param  {string[]} [plugins] the plugins typedoc loads; if null or undefined,
- *                               typedoc loads none.
+ *  @param  {string[]} [plugins] the list 'plugin' of the file named by 'config';
+ *                               if null or undefined, the list typedoc has
+ *                               found in its own files counts.
+ *  @param  {boolean}  [enabled] true adds the markdown plugin to the list; any
+ *                               other value removes it.
  *  @return {Object[]} the readers, for the parameter 'readers' of
  *                     `bootstrapWithPlugins`
  *  @throws {TypeError} If `typedoc` is missing.
  */
-module.exports.createReaders = function createReaders( typedoc, plugins ) {
+module.exports.createReaders = function createReaders( typedoc, plugins, enabled ) {
+  const read = ( options ) => {
+    const plugin = plugins ?? [ ...options.getValue( "plugin" )];
+    options.setValue( "plugin", module.exports.setMarkdownPlugin({ plugin }, enabled ).plugin );
+  };
   return [ new typedoc.TypeDocReader(),
            new typedoc.PackageJsonReader(),
            new typedoc.TSConfigReader(),
            { name:             _STRINGS.READER,
              order:            _READER_ORDER,
              supportsPackages: false,                   // typedoc loads plugins only once, not per package
-             read:             ( options ) => { options.setValue( "plugin", plugins || []); }}];
+             read }];
 }
 
 /**
@@ -194,10 +203,10 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
   }
   grunt.verbose.ok( logmsg );
 
-  module.exports.setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
-
-  const readers = module.exports.createReaders( typedoc, config.plugin );
-  const app     = await typedoc.Application.bootstrapWithPlugins( config, readers );
+  // typedoc sets 'options' again after its readers; only the last reader decides about 'plugin'
+  const { plugin, ...options } = config;
+  const readers = module.exports.createReaders( typedoc, plugin, obj[ _STRINGS.PLUGIN ]);
+  const app     = await typedoc.Application.bootstrapWithPlugins( options, readers );
   const check   = ( ok ) => {
     if (( ! ok ) || app.logger.hasErrors()) { throw new Error( _STRINGS.ERROR_MSG_TYPEDOC_ERRORS ); }
   };

@@ -11,7 +11,7 @@
     * [.getTypeDoc([grunt], [pkg])](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
-    * [.createReaders(typedoc, [plugins])](#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
+    * [.createReaders(typedoc, [plugins], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.runTaskTypeDoc2MD(grunt, task)](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
@@ -65,15 +65,17 @@
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.createReaders"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md.createReaders(typedoc, [plugins]) ⇒ <code>Array.&lt;Object&gt;</code>
+### grunt-typedoc2md/tasks/typedoc2md.createReaders(typedoc, [plugins], [enabled]) ⇒ <code>Array.&lt;Object&gt;</code>
 > Creates the option readers of a typedoc run: the default readers of typedoc
->  and, after them, a reader that sets the list 'plugin' again.
+>  and, after them, a reader that decides about the list 'plugin' (#151).
 > 
 >  typedoc also reads its own configuration files ('typedoc.json',
->  'package.json', 'tsconfig.json') and loads the plugins right after that. It
->  sets the options passed to `bootstrapWithPlugins` again only later, so
->  without the last reader a list 'plugin' in one of these files would replace
->  the list of the task (#151). The default readers stay, because typedoc needs
+>  'package.json', 'tsconfig.json'); an option in the file named by the task
+>  option 'config' wins over them. typedoc loads the plugins right after its
+>  readers, before it sets the options of the task again. The last reader
+>  therefore applies this rule to the list 'plugin' in time: it takes
+>  'plugins', or else the list typedoc has found, and calls
+>  `setMarkdownPlugin` for it. The default readers stay, because typedoc needs
 >  the compiler options of 'tsconfig.json'.
 
 **Returns**: <code>Array.&lt;Object&gt;</code> - the readers, for the parameter 'readers' of
@@ -86,7 +88,8 @@
 | Param | Type | Description |
 | --- | --- | --- |
 | typedoc | <code>Object</code> | the module typedoc, as returned by `getTypeDoc` |
-| [plugins] | <code>Array.&lt;string&gt;</code> | the plugins typedoc loads; if null or undefined,                               typedoc loads none. |
+| [plugins] | <code>Array.&lt;string&gt;</code> | the list 'plugin' of the file named by 'config';                               if null or undefined, the list typedoc has                               found in its own files counts. |
+| [enabled] | <code>boolean</code> | true adds the markdown plugin to the list; any                               other value removes it. |
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>
