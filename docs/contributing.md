@@ -44,7 +44,7 @@ them.
    one.
 2. Create a branch for the issue and base your pull request on `master`.
 3. Make sure that `npx grunt test` passes fully (with linting and coverage
-   included, see [Grunt tasks](grunt.md#testing)).
+   included, see [Grunt tasks](grunt.md#one-test-run-with-lint-and-coverage)).
    Name new test files as described in [Grunt tasks](grunt.md#testing).
 4. The project owner decides whether a change gets an entry in
    `CHANGELOG.md`. Add one only if the project owner asks for it in the
