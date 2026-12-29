@@ -6,24 +6,24 @@
 
 
 * [grunt-typedoc2md/tasks/typedoc2md](#module_grunt-typedoc2md/tasks/typedoc2md)
-    * [~getTypeDoc()](#module_grunt-typedoc2md/tasks/typedoc2md..getTypeDoc) ⇒
-    * [~readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md..readJSON) ⇒ <code>object</code>
-    * [~setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin) ⇒ <code>Object</code>
-    * [~executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD)
-    * [~runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md..runTaskTypeDoc2MD) ⇒ <code>Promise</code>
-    * [~registerMultiTaskTypeDoc2MD(grunt)](#module_grunt-typedoc2md/tasks/typedoc2md..registerMultiTaskTypeDoc2MD)
+    * [.getTypeDoc()](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒
+    * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
+    * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
+    * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD)
+    * [.runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise</code>
+    * [.registerMultiTaskTypeDoc2MD(grunt)](#module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD)
 
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..getTypeDoc"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~getTypeDoc() ⇒
+### grunt-typedoc2md/tasks/typedoc2md.getTypeDoc() ⇒
 > Tries to load typedoc package
 
 **Returns**: module typedoc  
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..readJSON"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.readJSON"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~readJSON(grunt, config) ⇒ <code>object</code>
+### grunt-typedoc2md/tasks/typedoc2md.readJSON(grunt, config) ⇒ <code>object</code>
 > Reads a typedoc config file (must be json format)
 
 **Returns**: <code>object</code> - the typedoc options, or undefined if 'config' is no string  
@@ -38,9 +38,9 @@
 | config | <code>string</code> | path of the file |
 
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..setMarkdownPlugin"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~setMarkdownPlugin([config], [enabled]) ⇒ <code>Object</code>
+### grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin([config], [enabled]) ⇒ <code>Object</code>
 > Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
 >  of the typedoc options. Other plugins in the list are kept.
 
@@ -52,9 +52,9 @@
 | [enabled] | <code>boolean</code> | true adds the markdown plugin (once); any                              other value removes it. |
 
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..executeTypeDoc2MD"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~executeTypeDoc2MD(grunt, task, obj)
+### grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD(grunt, task, obj)
 > Return a promise for executing
 > 
 >  typedoc writes its default output: Markdown if the markdown plugin is
@@ -75,16 +75,16 @@
 | obj | <code>Object</code> | wrapper for options and arguments. |
 
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..runTaskTypeDoc2MD"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~runTaskTypeDoc2MD() ⇒ <code>Promise</code>
+### grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD() ⇒ <code>Promise</code>
 > Run the 'typedoc2md' task.
 
 **Returns**: <code>Promise</code> - ... required by callee to terminate async call (on "then")  
 
-<br><a name="module_grunt-typedoc2md/tasks/typedoc2md..registerMultiTaskTypeDoc2MD"></a>
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md~registerMultiTaskTypeDoc2MD(grunt)
+### grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD(grunt)
 > Registers the 'typedoc2md' multitask.
 
 

@@ -35,14 +35,8 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options.`,
     ERROR_MSG_MISSING_PLUGIN:       `${ executetypedoc2md }: ${ missingproperty } 'obj.typedoc-plugin-markdown'.`,
     ERROR_MSG_TYPEDOC_ERRORS:       `${ executetypedoc2md }: typedoc reported errors.`,
-    EXECUTETYPEDOC2MD:              `${ executetypedoc2md }`,
-    GETTYPEDOC:                     "getTypeDoc",
     PACKAGE:                        "typedoc",
     PLUGIN:                         "typedoc-plugin-markdown",
-    READJSON:                       "readJSON",
-    REGISTERMULTITASKTYPEDOC2MD:    "registerMultiTaskTypeDoc2MD",
-    RUNTASKTYPEDOC2MD:              "runTaskTypeDoc2MD",
-    SETMARKDOWNPLUGIN:              "setMarkdownPlugin",
     STRING:                         "string"
   };
 }
@@ -56,9 +50,10 @@ const _STRINGS = _init_STRINGS();
 /**
  *  Tries to load typedoc package
  * 
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.getTypeDoc
  *  @returns module typedoc
  */
-function getTypeDoc( grunt, pkg = _STRINGS.PACKAGE ) {
+module.exports.getTypeDoc = function getTypeDoc( grunt, pkg = _STRINGS.PACKAGE ) {
   try { return Promise.resolve( require( pkg ))}
   catch( e ) {
     if ( grunt ) { grunt.log.error( `missing dependency '${ pkg }'`, e )}
@@ -69,12 +64,13 @@ function getTypeDoc( grunt, pkg = _STRINGS.PACKAGE ) {
 /**
  *  Reads a typedoc config file (must be json format)
  *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.readJSON
  *  @param   {grunt}  grunt
  *  @param   {string} config path of the file
  *  @returns {object} the typedoc options, or undefined if 'config' is no string
  *  @throws  {Error}  If the file cannot be read (#113); 'cause' is the error of grunt.
  */
-function readJSON( grunt, config ) {
+module.exports.readJSON = function readJSON( grunt, config ) {
   if (( config !== false ) && ((( typeof config === _STRINGS.STRING ) || ( config instanceof String )))) {
         try { return grunt.file.readJSON( config )}
         catch( cause ) { throw new Error( `error reading config '${ config }': ${ cause.message }`, { cause })}
@@ -86,13 +82,14 @@ function readJSON( grunt, config ) {
  *  Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
  *  of the typedoc options. Other plugins in the list are kept.
  *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin
  *  @param  {Object}  [config]  typedoc options; changed in place. If it is
  *                              null or undefined, a new object is used.
  *  @param  {boolean} [enabled] true adds the markdown plugin (once); any
  *                              other value removes it.
  *  @return {Object}  the typedoc options passed as 'config' (or the new object)
  */
-function setMarkdownPlugin( config, enabled ) {
+module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled ) {
   config = config || { };
   if ( enabled === true ) {
        if ( Array.isArray( config.plugin )) {
@@ -122,11 +119,12 @@ function setMarkdownPlugin( config, enabled ) {
  *  every step. Errors found before the output is written keep the folder 'out'
  *  as it is.
  *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
  *  @param  {grunt.task}  task  the current task
  *  @param  {Object}      obj   wrapper for options and arguments.
  */
-function executeTypeDoc2MD( grunt, task, obj ) {
+module.exports.executeTypeDoc2MD = function executeTypeDoc2MD( grunt, task, obj ) {
   return new Promise(( resolve, reject ) => {
     try {
       if ( ! obj ) {
@@ -138,20 +136,19 @@ function executeTypeDoc2MD( grunt, task, obj ) {
       else if (( obj[ _STRINGS.PLUGIN ] === undefined ) || ( obj[ _STRINGS.PLUGIN ] === null )) {
            throw new Error( _STRINGS.ERROR_MSG_MISSING_PLUGIN );
       }
-      else getTypeDoc( grunt ).then(( typedoc ) => {
-        const config  = readJSON( grunt, obj?.config ) || { };
+      else module.exports.getTypeDoc( grunt ).then(( typedoc ) => {
+        const config  = module.exports.readJSON( grunt, obj?.config ) || { };
         const logmsg = `Will execute: typedoc with config ${ JSON.stringify( config ) }`;
 
         if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT )}
 
-        /* istanbul ignore else */
         if ( obj?.dryrun === true ) {
             grunt.log.ok( logmsg );
             return resolve( obj );
         }
         else grunt.verbose.ok( logmsg );
 
-        setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
+        module.exports.setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
         return typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
           const check = ( ok ) => {
@@ -173,45 +170,27 @@ function executeTypeDoc2MD( grunt, task, obj ) {
 /**
  *  Run the 'typedoc2md' task.
  *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD
  *  @return {Promise} ... required by callee to terminate async call (on "then")
  */
-function runTaskTypeDoc2MD( grunt, task ) {
+module.exports.runTaskTypeDoc2MD = function runTaskTypeDoc2MD( grunt, task ) {
   let    promise = _m.options.toArgs( grunt, task ); // prepare args for test runs ...
-         promise = promise.then(( obj ) => { return executeTypeDoc2MD( grunt, task, obj )});
+         promise = promise.then(( obj ) => { return module.exports.executeTypeDoc2MD( grunt, task, obj )});
   return promise;
 }
 
 /**
  *  Registers the 'typedoc2md' multitask.
  *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD
  *  @param  {grunt} grunt
  */
-function registerMultiTaskTypeDoc2MD( grunt ) {
+module.exports.registerMultiTaskTypeDoc2MD = function registerMultiTaskTypeDoc2MD( grunt ) {
   grunt.registerMultiTask( _m.const.TASKNAME_TYPEDOC2MD, _m.const.TASKDESCRIPTION_TYPEDOC2MD,
-    /* istanbul ignore next */ function () {
+    function () {
       const task = this;
       const done = task.async();
-      runTaskTypeDoc2MD( grunt, task ).then((       ) => { done()},
-                                            ( error ) => { grunt.log.error( error ); done( false )});
+      module.exports.runTaskTypeDoc2MD( grunt, task ).then((       ) => { done()},
+                                                           ( error ) => { grunt.log.error( error ); done( false )});
   });
 }
-
-// Module exports:
-Object.defineProperty( module.exports, _STRINGS.EXECUTETYPEDOC2MD, {
-  value:    executeTypeDoc2MD,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.GETTYPEDOC,        {
-  value:    getTypeDoc,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.READJSON,          {
-  value:    readJSON,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.REGISTERMULTITASKTYPEDOC2MD, {
-  value:    registerMultiTaskTypeDoc2MD,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.RUNTASKTYPEDOC2MD, {
-  value:    runTaskTypeDoc2MD,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.SETMARKDOWNPLUGIN, {
-  value:    setMarkdownPlugin,
-  writable: false, enumerable: true, configurable: false });
