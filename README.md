@@ -136,11 +136,27 @@ The task fails if typedoc reports an error, for example a type error in the
 sources, an unknown typedoc option or an output that cannot be written
 (since 1.1.0). Unless the error occurs while the output is written, the
 existing folder `out` stays as it is. Warnings of typedoc do not make the
-task fail.
+task fail. This includes the findings of the typedoc option `validation`,
+for example links without a target; typedoc switches some of these checks
+on by default.
 
 Further typedoc plugins are listed in `plugin` in the JSON file given by
 `config`, not in the task options. As in typedoc itself, a single plugin can
 also be given as a string.
+
+typedoc also reads its own configuration files: an options file such as
+`typedoc.json` in the current working directory, and `typedocOptions` in
+`package.json` and `tsconfig.json`. An option in the JSON file given by
+`config` wins over the same option there. For the plugins this means:
+
+- If the JSON file given by `config` contains `plugin`, typedoc loads this
+  list. Otherwise it loads the list from its own configuration files.
+- The option `typedoc-plugin-markdown` adds the markdown plugin to that list
+  or removes it, wherever the list comes from.
+
+typedoc does not know the options of a plugin that it does not load, and the
+task fails if one of the files sets such an option. With
+`typedoc-plugin-markdown: false`, for example, no file may set `mergeReadme`.
 
 The following example assumes that the grunt plugin `load-grunt-config` is
 used. Alternatively, the configuration can of course be written into

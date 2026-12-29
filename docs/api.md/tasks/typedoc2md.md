@@ -11,6 +11,7 @@
     * [.getTypeDoc([grunt], [pkg])](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
+    * [.createReaders(typedoc, [plugins], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.runTaskTypeDoc2MD(grunt, task)](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
@@ -64,6 +65,35 @@
 | [enabled] | <code>boolean</code> | true adds the markdown plugin (once); any                              other value removes it. |
 
 
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.createReaders"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md.createReaders(typedoc, [plugins], [enabled]) ⇒ <code>Array.&lt;Object&gt;</code>
+> Creates the option readers of a typedoc run: the default readers of typedoc
+>  and, after them, a reader that decides about the list 'plugin' (#151).
+> 
+>  typedoc also reads its own configuration files ('typedoc.json',
+>  'package.json', 'tsconfig.json'); an option in the file named by the task
+>  option 'config' wins over them. typedoc loads the plugins right after its
+>  readers, before it sets the options of the task again. The last reader
+>  therefore applies this rule to the list 'plugin' in time: it takes
+>  'plugins', or else the list typedoc has found, and calls
+>  `setMarkdownPlugin` for it. The default readers stay, because typedoc needs
+>  the compiler options of 'tsconfig.json'.
+
+**Returns**: <code>Array.&lt;Object&gt;</code> - the readers, for the parameter 'readers' of
+                    `bootstrapWithPlugins`  
+**Throws**:
+
+- <code>TypeError</code> If `typedoc` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| typedoc | <code>Object</code> | the module typedoc, as returned by `getTypeDoc` |
+| [plugins] | <code>Array.&lt;string&gt;</code> | the list 'plugin' of the file named by 'config';                               if null or undefined, the list typedoc has                               found in its own files counts. |
+| [enabled] | <code>boolean</code> | true adds the markdown plugin to the list; any                               other value removes it. |
+
+
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>
 
 ### grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD(grunt, task, obj) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
@@ -78,6 +108,10 @@
 >  the result. typedoc itself only logs its errors, so they are checked after
 >  every step. Errors found before the output is written keep the folder 'out'
 >  as it is.
+> 
+>  As on its command line, typedoc runs the checks of its option 'validation'
+>  before it writes the output (#150). They report warnings; an error can only
+>  come from a typedoc plugin with a check of its own.
 
 **Returns**: <code>Promise.&lt;(Object\|undefined)&gt;</code> - resolves with `obj` in a dry run, else
                              with the result of `generateOutputs` of typedoc.  

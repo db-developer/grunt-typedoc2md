@@ -30,7 +30,7 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [2.0.2] - \<date\>
+## [2.1.0] - \<date\>
 
 ### Changed
 
@@ -39,6 +39,22 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
+- The checks of the typedoc option `validation` run, for example for links
+  without a target; before, the option had no effect. typedoc switches some
+  of the checks on by default, so you may see new warnings without a change
+  of your configuration. Warnings do not make the task fail, but an error
+  that a typedoc plugin reports during these checks does: a run with such a
+  plugin that succeeded by mistake fails now (#150)
+- The option `typedoc-plugin-markdown` decides about the output format also if
+  `typedoc.json`, `package.json` or `tsconfig.json` contains a list `plugin`.
+  Before, this list replaced the one of the task, and typedoc could write HTML
+  instead of Markdown or the reverse. Such a list still counts if the JSON
+  file named by `config` has no `plugin`, as for every other typedoc option.
+  typedoc does not know the options of a plugin that it does not load, so a
+  run that succeeded before can fail in two cases: `typedoc-plugin-markdown`
+  is `false`, and one of the files sets an option of the markdown plugin such
+  as `mergeReadme`; or the file named by `config` has a list `plugin`, and
+  another file lists a further plugin and sets an option of it (#151)
 - A typedoc option `plugin` that is a string is treated as a list with one
   entry, as typedoc does. Before, the task replaced the string, so the plugin
   was not loaded, and with `typedoc-plugin-markdown: false` the string

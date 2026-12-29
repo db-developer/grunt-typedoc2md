@@ -43,7 +43,30 @@ The README, section [versioning](../README.md#versioning), defines what a
 major, a minor and a patch release may change. Patch releases are not
 planned: they follow when a bug is fixed.
 
-None yet.
+| Version | Kind | Topic | State |
+| --- | --- | --- | --- |
+| 2.1.0 | minor | Plugins and checks of typedoc | planned |
+
+<!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
+
+📦 implemented, waiting for the release
+
+<!-- volatile end -->
+
+### 2.1.0: plugins and checks of typedoc
+
+Both changes repair documented behavior. They are part of a minor release,
+because a run that succeeded by mistake before can fail afterwards.
+
+- 📦 **The checks of the typedoc option `validation` run.** typedoc reports
+  their findings, e.g. links without a target, as warnings. An error that a
+  typedoc plugin reports during these checks makes the task fail
+  ([#150](https://github.com/db-developer/grunt-typedoc2md/issues/150)).
+- 📦 **The option `typedoc-plugin-markdown` always decides about the output
+  format.** A list `plugin` in `typedoc.json`, `package.json` or
+  `tsconfig.json` no longer overrides it. typedoc uses such a list only if
+  the JSON file named by `config` has none
+  ([#151](https://github.com/db-developer/grunt-typedoc2md/issues/151)).
 
 ## Known limits
 
@@ -55,7 +78,8 @@ None yet.
   while the output is written, the old documentation is gone.
 - The task runs typedoc once. typedoc's watch mode is not supported.
 - Warnings of typedoc never make the task fail, also not with the typedoc
-  option `treatWarningsAsErrors`: only typedoc's command line evaluates it.
+  options `treatWarningsAsErrors` and `treatValidationWarningsAsErrors`: only
+  typedoc's command line evaluates them.
 - Newer versions of Node.js and Grunt are allowed without an upper bound,
   but not tested.
 

@@ -86,10 +86,11 @@ with `tasks/tasks.js` and `lib/index.js`, and that the three peer
 dependencies resolve inside the empty project in the expected versions. Then
 they run the plugin there through Grunt, with real runs of typedoc: the
 examples of the README, a dry run, `DRYRUN`, invalid option values, an error
-of typedoc and a target that does not exist. The files of the empty project
-are located in `src/test/templates/package/`. The task needs network access
-and takes about three minutes. Do not run it at the same time as `test`,
-which removes `build/`.
+of typedoc, a target that does not exist and, in `optionfiles/`, a project
+with configuration files that typedoc reads on its own. The files of the empty
+project are located in `src/test/templates/package/`. The task needs network
+access and takes about three minutes. Do not run it at the same time as
+`test`, which removes `build/`.
 
 The CI and the release workflow run `test_package` after the build; a
 release publishes exactly the tested `.tgz`.
