@@ -93,6 +93,31 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     it( "should keep all plugins, if the markdown plugin is not listed (#23)", () => {
         expect( tasks.setMarkdownPlugin({ plugin: [ "a", "b" ]}, false )).to.eql({ plugin: [ "a", "b" ]});
     });
+    // typedoc accepts a string for its option 'plugin', as a list with one entry (#154)
+    const STRINGS = [
+      { title: "another plugin",      plugin: "a", enabled: true,  expected: [ "a", MD ]},
+      { title: "another plugin",      plugin: "a", enabled: false, expected: [ "a" ]},
+      { title: "the markdown plugin", plugin: MD,  enabled: true,  expected: [ MD ]},
+      { title: "the markdown plugin", plugin: MD,  enabled: false, expected: []},
+      { title: "an empty string",     plugin: "",  enabled: true,  expected: [ "", MD ]},
+      { title: "an empty string",     plugin: "",  enabled: false, expected: [ "" ]}
+    ];
+    for ( const { title, plugin, enabled, expected } of STRINGS ) {
+      it( `should treat a string as a list with one entry: ${ title }, 'enabled' is ${ enabled } (#154)`, () => {
+          const config = { plugin };
+          expect( tasks.setMarkdownPlugin( config, enabled )).to.be( config );
+          expect( config.plugin ).to.be.an( "array" );               // 'eql' takes "a" for [ "a" ]
+          expect( config ).to.eql({ plugin: expected });
+      });
+    }
+    for ( const plugin of [ null, undefined ]) {
+      it( `should add the markdown plugin, if 'plugin' is ${ plugin } (#154)`, () => {
+          expect( tasks.setMarkdownPlugin({ plugin }, true )).to.eql({ plugin: [ MD ]});
+      });
+      it( `should keep 'plugin' ${ plugin }, if 'enabled' is false (#154)`, () => {
+          expect( tasks.setMarkdownPlugin({ plugin }, false ).plugin ).to.be( plugin );
+      });
+    }
     it( "should not add a list of plugins, if 'config' has none and 'enabled' is false", () => {
         expect( tasks.setMarkdownPlugin({ out: "x" }, false )).to.eql({ out: "x" });
     });
@@ -140,6 +165,14 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     it( "should use an empty list 'plugins', too", () => {
         expect( readPlugins([ "found" ], [], true  )).to.eql([[ "plugin", [ MD ]]]);
         expect( readPlugins([ "found" ], [], false )).to.eql([[ "plugin", []]]);
+    });
+    it( "should use a string 'plugins' as a list with one entry (#154)", () => {
+        expect( readPlugins([ "found" ], "a", true  )).to.eql([[ "plugin", [ "a", MD ]]]);
+        expect( readPlugins([ "found" ], MD,  true  )).to.eql([[ "plugin", [ MD      ]]]);
+        expect( readPlugins([ "found" ], MD,  false )).to.eql([[ "plugin", []]]);
+        const [[ , plugins ]] = readPlugins([ "found" ], "a", false );
+        expect( plugins ).to.be.an( "array" );                       // 'eql' takes "a" for [ "a" ]
+        expect( plugins ).to.eql([ "a" ]);
     });
     it( "should not change the list typedoc has found", () => {
         const found = [ "a" ];
@@ -405,6 +438,31 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                                       expect( error.message ).to.be( errmsg );
                                       expect( fs.readdirSync( out )).to.eql([ "own.md" ]);
                                       done();
+                               })
+                              .catch(( error ) => { done( error )});
+                       }).not.to.throwException();
+      }).timeout( 40000 );
+    }
+
+    // typedoc accepts a string for its option 'plugin'; 'plugin.js' logs a warning when it is loaded
+    const PLUGINS = [
+      { plugin: `./${ TMP }/plugin.js`,    enabled: true,  loaded: true,  file: "README.md",  other: "index.html" },
+      { plugin: "typedoc-plugin-markdown", enabled: false, loaded: false, file: "index.html", other: "README.md"  }
+    ];
+    for ( const { plugin, enabled, loaded, file, other } of PLUGINS ) {
+      it( `should write '${ file }' with the string '${ plugin }' as 'plugin' and 'typedoc-plugin-markdown: ${ enabled }' (#154)`, ( done ) => {
+          const out      = `${ TMP }/plugin.${ enabled }`;
+          const grunt    = getGrunt({ entryPoints: [ `${ TMP }/index.ts` ], out, plugin });
+          const warn     = console.warn;
+          const warnings = [];
+          console.warn   = ( message ) => { warnings.push( message )};
+          expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": enabled })
+                              .finally(() => { console.warn = warn })
+                              .then((  value ) => {
+                                expect( warnings.join( "\n" ).includes( "plugin.js is loaded" )).to.be( loaded );
+                                expect( fs.existsSync( `${ out }/${ file  }` )).to.be( true  );
+                                expect( fs.existsSync( `${ out }/${ other }` )).to.be( false );
+                                done();
                                })
                               .catch(( error ) => { done( error )});
                        }).not.to.throwException();

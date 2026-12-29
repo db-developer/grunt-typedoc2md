@@ -99,6 +99,8 @@ module.exports.readJSON = function readJSON( grunt, config ) {
  *  Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
  *  of the typedoc options. Other plugins in the list are kept.
  *
+ *  As in typedoc itself, a string is a list with one entry (#154).
+ *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin
  *  @param  {Object}  [config]  typedoc options; changed in place. If it is
  *                              null or undefined, a new object is used.
@@ -108,6 +110,7 @@ module.exports.readJSON = function readJSON( grunt, config ) {
  */
 module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled ) {
   config = config || { };
+  if ( typeof config.plugin === _STRINGS.STRING ) { config.plugin = [ config.plugin ]; }
   if ( enabled === true ) {
        if ( Array.isArray( config.plugin )) {
             if ( ! config.plugin.includes( _STRINGS.PLUGIN )) {
@@ -138,9 +141,10 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
  *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.createReaders
  *  @param  {Object}   typedoc   the module typedoc, as returned by `getTypeDoc`
- *  @param  {string[]} [plugins] the list 'plugin' of the file named by 'config';
- *                               if null or undefined, the list typedoc has
- *                               found in its own files counts.
+ *  @param  {string|string[]} [plugins] the list 'plugin' of the file named by
+ *                               'config', or a string for a single plugin
+ *                               (#154); if null or undefined, the list typedoc
+ *                               has found in its own files counts.
  *  @param  {boolean}  [enabled] true adds the markdown plugin to the list; any
  *                               other value removes it.
  *  @return {Object[]} the readers, for the parameter 'readers' of

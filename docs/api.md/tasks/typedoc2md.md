@@ -54,6 +54,8 @@
 ### grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin([config], [enabled]) ⇒ <code>Object</code>
 > Adds 'typedoc-plugin-markdown' to or removes it from the list 'plugin'
 >  of the typedoc options. Other plugins in the list are kept.
+> 
+>  As in typedoc itself, a string is a list with one entry (#154).
 
 **Returns**: <code>Object</code> - the typedoc options passed as 'config' (or the new object)  
 
@@ -88,7 +90,7 @@
 | Param | Type | Description |
 | --- | --- | --- |
 | typedoc | <code>Object</code> | the module typedoc, as returned by `getTypeDoc` |
-| [plugins] | <code>Array.&lt;string&gt;</code> | the list 'plugin' of the file named by 'config';                               if null or undefined, the list typedoc has                               found in its own files counts. |
+| [plugins] | <code>string</code>, <code>Array.&lt;string&gt;</code> | the list 'plugin' of the file named by                               'config', or a string for a single plugin                               (#154); if null or undefined, the list typedoc                               has found in its own files counts. |
 | [enabled] | <code>boolean</code> | true adds the markdown plugin to the list; any                               other value removes it. |
 
 

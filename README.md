@@ -141,7 +141,8 @@ for example links without a target; typedoc switches some of these checks
 on by default.
 
 Further typedoc plugins are listed in `plugin` in the JSON file given by
-`config`, not in the task options.
+`config`, not in the task options. As in typedoc itself, a single plugin can
+also be given as a string.
 
 typedoc also reads its own configuration files: an options file such as
 `typedoc.json` in the current working directory, and `typedocOptions` in

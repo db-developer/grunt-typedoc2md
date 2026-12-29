@@ -55,6 +55,11 @@ This file records every change that affects users of the package, including chan
   is `false`, and one of the files sets an option of the markdown plugin such
   as `mergeReadme`; or the file named by `config` has a list `plugin`, and
   another file lists a further plugin and sets an option of it (#151)
+- A typedoc option `plugin` that is a string is treated as a list with one
+  entry, as typedoc does. Before, the task replaced the string, so the plugin
+  was not loaded, and with `typedoc-plugin-markdown: false` the string
+  `"typedoc-plugin-markdown"` was not removed. A run that succeeded by mistake
+  can fail now if the plugin cannot be loaded or reports an error (#154)
 
 ## [2.0.1] - 2026-12-29
 

@@ -20,6 +20,7 @@
  *  - #113 fix: missing or invalid option config fails late, and not in a dry run
  *  - #114 feat!: reject invalid values of the options typedoc-plugin-markdown and dryrun
  *  - #151 fix: a list of plugins in typedoc.json, package.json or tsconfig.json overrides the task
+ *  - #154 fix: a typedoc option plugin that is a string is lost or not removed
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -338,6 +339,16 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
           expect( result.output ).to.match( /mergeReadme/ );
           expect( written( "" )).to.be( false );
       });
+      it( "Target 'separate' should fail, if its 'config' file has a list and 'typedoc.json' sets an option of another plugin (#151)", function () {
+          addOptions( "separate.json", { plugin: [ OWN.plugin   ]});
+          addOptions( "typedoc.json",  { plugin: [ OTHER.plugin ], otherOption: "any" });
+          const result = runTarget( dir, "separate" );
+          expect( result.status ).not.to.be( 0 );
+          expect( result.output ).to.contain( OWN.loaded );
+          expect( result.output ).not.to.contain( OTHER.loaded );
+          expect( result.output ).to.match( /otherOption/ );
+          expect( written( "" )).to.be( false );
+      });
       it( "Target 'root' should write Markdown and load the other plugin of its 'typedoc.json' (#151)", function () {
           addOptions( "typedoc.json", { ...readJSON( "separate.json" ), plugin: [ OTHER.plugin ]});
           const result = runTarget( dir, "root" );
@@ -350,6 +361,18 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
           expectHTML( result );
           expect( result.output ).to.contain( OTHER.loaded );
       });
+      for ( const file of [ "separate.json", "typedoc.json" ]) {
+        it( `Target 'separate' should write Markdown and load the other plugin, if 'plugin' in '${ file }' is a string (#154)`, function () {
+            addOptions( file, { plugin: OTHER.plugin });
+            const result = runTarget( dir, "separate" );
+            expectMarkdown( result );
+            expect( result.output ).to.contain( OTHER.loaded );
+        });
+        it( `Target 'separatehtml' should write HTML, if 'plugin' in '${ file }' is the markdown plugin as a string (#154)`, function () {
+            addOptions( file, { plugin: MARKDOWN });
+            expectHTML( runTarget( dir, "separatehtml" ));
+        });
+      }
       it( "Target 'separate' should use the compiler options of 'tsconfig.json' (#151)", function () {
           const result = runTarget( dir, "separate" );
           expect( result.output ).not.to.contain( "TS2307" );
