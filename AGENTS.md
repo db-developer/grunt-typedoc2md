@@ -85,7 +85,7 @@ Node.js 24 or later is required.
   and with the lowest supported grunt, typedoc and typedoc-plugin-markdown
   into `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests
   in `src/test/package/` there. Run `build` first, and not at the same time as
-  `test`, which removes `build/`. It needs network access and takes about three
+  `test`, which removes `build/`. It needs network access and takes more than five
   minutes. The CI and the release workflow run it.
 
 ## Testing Guidelines

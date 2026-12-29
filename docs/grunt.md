@@ -89,7 +89,7 @@ examples of the README, a dry run, `DRYRUN`, invalid option values, an error
 of typedoc, a target that does not exist and, in `optionfiles/`, a project
 with configuration files that typedoc reads on its own. The files of the empty
 project are located in `src/test/templates/package/`. The task needs network
-access and takes about three minutes. Do not run it at the same time as
+access and takes more than five minutes. Do not run it at the same time as
 `test`, which removes `build/`.
 
 The CI and the release workflow run `test_package` after the build; a
