@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file.
 - `lib/index.js` is no longer minified and no longer contains an inline
   source map: the code in `node_modules` is readable, with its doc comments,
   and the file is smaller (#78)
+- `AI.md` names all AI tools used during the development: GitHub Copilot and
+  Ollama were missing in the list of tools, Ollama also in the development
+  environment (#45)
 
 ## [2.0.0] - 2026-12-29
 
