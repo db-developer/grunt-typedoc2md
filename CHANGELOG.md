@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file.
 - `AI.md` names all AI tools used during the development: GitHub Copilot and
   Ollama were missing in the list of tools, Ollama also in the development
   environment (#45)
+- The task loads its options module through the interface of the module,
+  which exports the function under its documented name `toArgs`. The behavior
+  of the task does not change (#88)
 
 ## [2.0.0] - 2026-12-29
 
