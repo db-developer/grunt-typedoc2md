@@ -394,4 +394,134 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         expect(() => { tasks.registerMultiTaskTypeDoc2MD( env.grunt ); }).not.to.throwException();
     });
   });
+  describe( "Testing the calls between the functions of module 'typedoc2md' (#54)", () => {
+    const PLUGIN    = "typedoc-plugin-markdown";
+    const originals = { ...tasks };
+    let   calls;
+
+    /** Returns a stub of grunt, which records its log messages and the registered task. */
+    function gruntstub() {
+      return { log:               { ok:    ( message ) => { calls.push([ "log.ok",     message ]); },
+                                    error: ( message ) => { calls.push([ "log.error",  message ]); }},
+               verbose:           { ok:    ( message ) => { calls.push([ "verbose.ok", message ]); }},
+               registerMultiTask: ( ...args ) => { calls.push([ "registerMultiTask", ...args ]); }};
+    }
+    /** Returns a stub of typedoc, which records the steps of a run without errors. */
+    function typedocstub() {
+      const app = { logger:          { hasErrors: () => false },
+                    convert:         async (         ) => { calls.push([ "convert" ]); return "project"; },
+                    generateOutputs: async ( project ) => { calls.push([ "generateOutputs", project ]); return "result"; }};
+      return { Application: { bootstrapWithPlugins: async ( config ) => { calls.push([ "bootstrap", config ]); return app; }}};
+    }
+
+    // every test replaces functions of the module; the originals are restored afterwards
+    beforeEach(() => { calls = []; });
+    afterEach(()  => { Object.assign( tasks, originals ); });
+
+    it( "'executeTypeDoc2MD' should call 'getTypeDoc', 'readJSON' and 'setMarkdownPlugin' and log with 'verbose'", ( done ) => {
+        const grunt = gruntstub();
+        tasks.getTypeDoc        = async ( ...args ) => { calls.push([ "getTypeDoc", ...args ]); return typedocstub(); };
+        tasks.readJSON          = ( ...args ) => { calls.push([ "readJSON", ...args ]); return { out: "out" }; };
+        tasks.setMarkdownPlugin = ( config, enabled ) => { calls.push([ "setMarkdownPlugin", enabled ]); config.changed = true; };
+        tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", dryrun: false, [ PLUGIN ]: "enabled" })
+          .then(( value ) => {
+            expect( value ).to.be( "result" );
+            expect( calls ).to.eql([
+              [ "getTypeDoc",        grunt                           ],
+              [ "readJSON",          grunt, "any.json"               ],
+              [ "verbose.ok",        "Will execute: typedoc with config {\"out\":\"out\"}" ],
+              [ "setMarkdownPlugin", "enabled"                       ],
+              [ "bootstrap",         { out: "out", changed: true }   ],
+              [ "convert"                                            ],
+              [ "generateOutputs",   "project"                       ]
+            ]);
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+    it( "'executeTypeDoc2MD' should only log the typedoc options in a dry run and resolve with 'obj'", ( done ) => {
+        const obj = { config: "any.json", dryrun: true, [ PLUGIN ]: true };
+        tasks.getTypeDoc        = async () => typedocstub();
+        tasks.readJSON          = () => ({ out: "out" });
+        tasks.setMarkdownPlugin = () => { calls.push([ "setMarkdownPlugin" ]); };
+        tasks.executeTypeDoc2MD( gruntstub(), undefined, obj )
+          .then(( value ) => {
+            expect( value ).to.be( obj );
+            expect( calls ).to.eql([[ "log.ok", "Will execute: typedoc with config {\"out\":\"out\"}" ]]);
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+    [ "getTypeDoc", "readJSON", "setMarkdownPlugin" ].forEach(( name ) => {
+      it( `'executeTypeDoc2MD' should get rejected with the error of '${ name }' before typedoc runs`, ( done ) => {
+          const expected = new Error( `error of ${ name }` );
+          tasks.getTypeDoc = async () => typedocstub();
+          tasks.readJSON   = () => ({ out: "out" });
+          tasks[ name ]    = () => { throw expected; };
+          tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", [ PLUGIN ]: true })
+            .then((       ) => { done( new Error( "Should be rejected!" )); },
+                  ( error ) => {
+                    expect( error ).to.be( expected );
+                    expect( calls.some(([ step ]) => ( step === "bootstrap" ))).to.be( false );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "'runTaskTypeDoc2MD' should call 'executeTypeDoc2MD' with the checked options and resolve with its result", ( done ) => {
+        const grunt = gruntstub();
+        const task  = { options: () => ({ config: "any.json" })};
+        tasks.executeTypeDoc2MD = async ( ...args ) => { calls.push( args ); return "result"; };
+        tasks.runTaskTypeDoc2MD( grunt, task )
+          .then(( value ) => {
+            expect( value ).to.be( "result" );
+            expect( calls.length ).to.be( 1 );
+            expect( calls[ 0 ][ 0 ]).to.be( grunt );
+            expect( calls[ 0 ][ 1 ]).to.be( task  );
+            expect( calls[ 0 ][ 2 ]).to.eql({ config: "any.json", dryrun: false, [ PLUGIN ]: true });
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+
+    /** Registers the task with a stub of grunt and returns the registered task function. */
+    function registered( grunt ) {
+      tasks.registerMultiTaskTypeDoc2MD( grunt );
+      const [ step, name, description, taskfunction ] = calls.pop();
+      expect( step        ).to.be( "registerMultiTask" );
+      expect( name        ).to.be( "typedoc2md" );
+      expect( description ).to.be( "Convert typedoc to markdown" );
+      return taskfunction;
+    }
+    it( "the registered task should call 'runTaskTypeDoc2MD' and end successfully when it resolves", ( done ) => {
+        const grunt = gruntstub();
+        const task  = { async: () => ( ...args ) => {
+          try {
+            expect( args  ).to.eql([]);
+            expect( calls.length   ).to.be( 1 );
+            expect( calls[ 0 ][ 0 ]).to.be( grunt );
+            expect( calls[ 0 ][ 1 ]).to.be( task  );
+            done();
+          }
+          catch( error ) { done( error ); }
+        }};
+        tasks.runTaskTypeDoc2MD = async ( ...args ) => { calls.push( args ); };
+        registered( grunt ).call( task );
+    });
+    it( "the registered task should log the error of 'runTaskTypeDoc2MD' and fail when it rejects", ( done ) => {
+        const expected = new Error( "error of runTaskTypeDoc2MD" );
+        const task     = { async: () => ( ...args ) => {
+          try {
+            expect( args ).to.eql([ false ]);
+            expect( calls.length   ).to.be( 1 );
+            expect( calls[ 0 ][ 0 ]).to.be( "log.error" );
+            expect( calls[ 0 ][ 1 ]).to.be( expected );
+            done();
+          }
+          catch( error ) { done( error ); }
+        }};
+        tasks.runTaskTypeDoc2MD = async () => { throw expected; };
+        registered( gruntstub()).call( task );
+    });
+  });
 });

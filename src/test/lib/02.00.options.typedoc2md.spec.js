@@ -395,4 +395,54 @@ describe( "02.00.options.typedoc2md.spec.js - Testing module 'lib/options/typedo
                      }).not.to.throwException();
     });
   });
+  describe( "Testing the calls between the functions of module 'options/typedoc2md' (#54)", () => {
+    const PLUGIN    = "typedoc-plugin-markdown";
+    const originals = { ...typedoc2md };
+    // task stub: provides only 'options()'
+    const taskstub  = ( values ) => ({ options: () => values });
+
+    // every test replaces functions of the module; the originals are restored afterwards
+    afterEach(() => { Object.assign( typedoc2md, originals ); });
+
+    it( "'getDryrun' should take the default from 'getOptions'", () => {
+        typedoc2md.getOptions = () => ({ dryrun: "default" });
+        expect( typedoc2md.getDryrun()).to.be( "default" );
+    });
+    it( "'getMarkdown' should take the default from 'getOptions'", () => {
+        typedoc2md.getOptions = () => ({ [ PLUGIN ]: "default" });
+        expect( typedoc2md.getMarkdown()).to.be( "default" );
+    });
+    it( "'getTaskOptions' should call 'getOptions', 'getDryrun' and 'getMarkdown'", () => {
+        typedoc2md.getOptions  = () => ({ other: "default" });
+        typedoc2md.getDryrun   = ( value ) => `dryrun ${ value }`;
+        typedoc2md.getMarkdown = ( value ) => `markdown ${ value }`;
+        expect( typedoc2md.getTaskOptions( taskstub({ dryrun: 1, [ PLUGIN ]: 2 })))
+          .to.eql({ other: "default", dryrun: "dryrun 1", [ PLUGIN ]: "markdown 2" });
+    });
+    it( "'toArgs' should call 'getTaskOptions', 'getDryrun', 'getConfig' and 'getMarkdown'", ( done ) => {
+        typedoc2md.getTaskOptions = ( task  ) => ({ task, dryrun: 1, config: 2, [ PLUGIN ]: 3 });
+        typedoc2md.getDryrun      = ( value ) => `dryrun ${ value }`;
+        typedoc2md.getConfig      = ( value ) => `config ${ value }`;
+        typedoc2md.getMarkdown    = ( value ) => `markdown ${ value }`;
+        typedoc2md.toArgs( env.grunt, "task" )
+          .then(( value ) => {
+            expect( value ).to.eql({ task: "task", dryrun: "dryrun 1", config: "config 2", [ PLUGIN ]: "markdown 3" });
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+    [ "getTaskOptions", "getDryrun", "getConfig", "getMarkdown" ].forEach(( name ) => {
+      it( `'toArgs' should get rejected with the error of '${ name }'`, ( done ) => {
+          const expected = new Error( `error of ${ name }` );
+          typedoc2md[ name ] = () => { throw expected; };
+          typedoc2md.toArgs( env.grunt, taskstub({ config: "any.json" }))
+            .then((       ) => { done( new Error( "Should be rejected!" )); },
+                  ( error ) => {
+                    expect( error ).to.be( expected );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    });
+  });
 });

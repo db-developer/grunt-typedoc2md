@@ -6,24 +6,24 @@
 
 
 * [grunt-typedoc2md/options/typedoc2md](#module_grunt-typedoc2md/options/typedoc2md)
-    * [~getOptions()](#module_grunt-typedoc2md/options/typedoc2md..getOptions) ⇒ <code>Object</code>
-    * [~getConfig(value)](#module_grunt-typedoc2md/options/typedoc2md..getConfig) ⇒ <code>string</code>
-    * [~getDryrun([value])](#module_grunt-typedoc2md/options/typedoc2md..getDryrun) ⇒ <code>boolean</code>
-    * [~getMarkdown([value])](#module_grunt-typedoc2md/options/typedoc2md..getMarkdown) ⇒ <code>boolean</code>
-    * [~getTaskOptions(task)](#module_grunt-typedoc2md/options/typedoc2md..getTaskOptions) ⇒ <code>Object</code>
-    * [~toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md..toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
+    * [.getOptions()](#module_grunt-typedoc2md/options/typedoc2md.getOptions) ⇒ <code>Object</code>
+    * [.getConfig(value)](#module_grunt-typedoc2md/options/typedoc2md.getConfig) ⇒ <code>string</code>
+    * [.getDryrun([value])](#module_grunt-typedoc2md/options/typedoc2md.getDryrun) ⇒ <code>boolean</code>
+    * [.getMarkdown([value])](#module_grunt-typedoc2md/options/typedoc2md.getMarkdown) ⇒ <code>boolean</code>
+    * [.getTaskOptions(task)](#module_grunt-typedoc2md/options/typedoc2md.getTaskOptions) ⇒ <code>Object</code>
+    * [.toArgs(grunt, task, [options])](#module_grunt-typedoc2md/options/typedoc2md.toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
 
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..getOptions"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.getOptions"></a>
 
-### grunt-typedoc2md/options/typedoc2md~getOptions() ⇒ <code>Object</code>
+### grunt-typedoc2md/options/typedoc2md.getOptions() ⇒ <code>Object</code>
 > Defines and returns the set of options that is passed to task 'typedoc2md'.
 
 **Returns**: <code>Object</code> - check_outdated default options  
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..getConfig"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.getConfig"></a>
 
-### grunt-typedoc2md/options/typedoc2md~getConfig(value) ⇒ <code>string</code>
+### grunt-typedoc2md/options/typedoc2md.getConfig(value) ⇒ <code>string</code>
 > Checks the option `config` (#113).
 
 **Returns**: <code>string</code> - the path of the JSON file with the typedoc options  
@@ -40,9 +40,9 @@
 | value | <code>string</code> | the value of the option `config` |
 
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..getDryrun"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.getDryrun"></a>
 
-### grunt-typedoc2md/options/typedoc2md~getDryrun([value]) ⇒ <code>boolean</code>
+### grunt-typedoc2md/options/typedoc2md.getDryrun([value]) ⇒ <code>boolean</code>
 > Determines whether the task runs as a dry run (#77). The first of
 >  these that is set applies:
 > 
@@ -67,9 +67,9 @@
 | [value] | <code>\*</code> | the value of the option `dryrun` |
 
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..getMarkdown"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.getMarkdown"></a>
 
-### grunt-typedoc2md/options/typedoc2md~getMarkdown([value]) ⇒ <code>boolean</code>
+### grunt-typedoc2md/options/typedoc2md.getMarkdown([value]) ⇒ <code>boolean</code>
 > Determines whether typedoc writes Markdown (#114).
 
 **Returns**: <code>boolean</code> - the value, or the default `true` if it is not set  
@@ -83,9 +83,9 @@
 | [value] | <code>\*</code> | the value of the option `typedoc-plugin-markdown`;                        `null` and `undefined` count as not set |
 
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..getTaskOptions"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.getTaskOptions"></a>
 
-### grunt-typedoc2md/options/typedoc2md~getTaskOptions(task) ⇒ <code>Object</code>
+### grunt-typedoc2md/options/typedoc2md.getTaskOptions(task) ⇒ <code>Object</code>
 > Returns grunt task specific options for 'typedoc2md'.
 >  Note: 'typedoc2md' default options and configuration
 >        options have already been merged!
@@ -106,9 +106,9 @@
 | task | <code>grunt.task</code> | 
 
 
-<br><a name="module_grunt-typedoc2md/options/typedoc2md..toArgs"></a>
+<br><a name="module_grunt-typedoc2md/options/typedoc2md.toArgs"></a>
 
-### grunt-typedoc2md/options/typedoc2md~toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
+### grunt-typedoc2md/options/typedoc2md.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
 > Convert grunt task specific options for 'typedoc2md' to an 
 >  array of arguments, which will be used for calling typedoc.
 >  The promise is rejected if `dryrun` or the environment variable `DRYRUN`

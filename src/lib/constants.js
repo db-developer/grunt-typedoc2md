@@ -14,20 +14,19 @@
 "use strict";
 
 /**
- *  String table
- *  @ignore
+ *  The name of the multitask 'typedoc2md'.
+ *
+ *  @constant
+ *  @type {string}
+ *  @default
  */
-const _STRINGS = {
-  PROPERTY_TASKNAME_TYPEDOC2MD:    "TASKNAME_TYPEDOC2MD",
-  PROPERTY_TASKDESC_TYPEDOC2MD:    "TASKDESCRIPTION_TYPEDOC2MD",
-  TASKNAME_TYPEDOC2MD:             "typedoc2md",
-  TASKDESCRIPTION_TYPEDOC2MD:      "Convert typedoc to markdown"
-};
+module.exports.TASKNAME_TYPEDOC2MD = "typedoc2md";
 
-// Module exports:
-Object.defineProperty( module.exports, _STRINGS.PROPERTY_TASKNAME_TYPEDOC2MD, {
-  value:    _STRINGS.TASKNAME_TYPEDOC2MD,
-  writable: false, enumerable: true, configurable: false });
-Object.defineProperty( module.exports, _STRINGS.PROPERTY_TASKDESC_TYPEDOC2MD, {
-  value:    _STRINGS.TASKDESCRIPTION_TYPEDOC2MD,
-  writable: false, enumerable: true, configurable: false });
+/**
+ *  The description of the multitask 'typedoc2md'.
+ *
+ *  @constant
+ *  @type {string}
+ *  @default
+ */
+module.exports.TASKDESCRIPTION_TYPEDOC2MD = "Convert typedoc to markdown";
