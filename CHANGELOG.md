@@ -30,6 +30,13 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [2.2.1] - \<date\>
+
+### Changed
+
+- The example in the README uses `load-grunt-config-files` instead of
+  `load-grunt-config`, which is no longer maintained (#178)
+
 ## [2.2.0] - 2026-12-29
 
 ### Added
