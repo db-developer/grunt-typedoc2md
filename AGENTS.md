@@ -87,9 +87,9 @@ Node.js 24 or later is required.
   into `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests
   in `src/test/package/` there. Run `build` first, and not at the same time as
   `test`, which removes `build/`. It needs network access and takes more than five
-  minutes. Run it locally only if the package tests, the build or the content
-  of the package change. For other changes, the CI runs it; the release
-  workflow always runs it.
+  minutes. Run it locally only to find the cause of a failure in the CI, or if
+  a change concerns Windows in particular. The CI runs it before every merge
+  of a change that can affect it, and the release workflow always runs it.
 
 ## Testing Guidelines
 
