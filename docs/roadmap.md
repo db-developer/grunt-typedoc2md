@@ -58,7 +58,7 @@ planned: they follow when a bug is fixed.
 Both changes repair documented behavior. They are part of a minor release,
 because a run that succeeded by mistake before can fail afterwards.
 
-- **The checks of the typedoc option `validation` run.** typedoc reports
+- 📦 **The checks of the typedoc option `validation` run.** typedoc reports
   their findings, e.g. links without a target, as warnings. An error that a
   typedoc plugin reports during these checks makes the task fail
   ([#150](https://github.com/db-developer/grunt-typedoc2md/issues/150)).
