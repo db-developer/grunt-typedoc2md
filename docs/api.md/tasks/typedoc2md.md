@@ -2,24 +2,34 @@
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md"></a>
 
 ## grunt-typedoc2md/tasks/typedoc2md
-> tasks/typedoc2md.js: grunt-typedoc2md
+> src/lib/tasks/typedoc2md.js: grunt-typedoc2md
+> 
+>  Registers the multi-task typedoc2md and runs typedoc.
 
 
 * [grunt-typedoc2md/tasks/typedoc2md](#module_grunt-typedoc2md/tasks/typedoc2md)
-    * [.getTypeDoc()](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒
+    * [.getTypeDoc([grunt], [pkg])](#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
-    * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD)
-    * [.runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise</code>
+    * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
+    * [.runTaskTypeDoc2MD(grunt, task)](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
+    * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTaskTypeDoc2MD(grunt)](#module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD)
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md.getTypeDoc() ⇒
+### grunt-typedoc2md/tasks/typedoc2md.getTypeDoc([grunt], [pkg]) ⇒ <code>Promise.&lt;Object&gt;</code>
 > Tries to load typedoc package
 
-**Returns**: module typedoc  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with the module typedoc; rejected with
+                           the error of `require` if it cannot be loaded.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [grunt] | <code>grunt</code> | logs an error if the package cannot be loaded;                            without it, nothing is logged. |
+| [pkg] | <code>string</code> | the name of the package; defaults to `typedoc`. |
+
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.readJSON"></a>
 
@@ -54,7 +64,7 @@
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD(grunt, task, obj)
+### grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD(grunt, task, obj) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
 > Return a promise for executing
 > 
 >  typedoc writes its default output: Markdown if the markdown plugin is
@@ -67,25 +77,62 @@
 >  every step. Errors found before the output is written keep the folder 'out'
 >  as it is.
 
+**Returns**: <code>Promise.&lt;(Object\|undefined)&gt;</code> - resolves with `obj` in a dry run, else
+                             with the result of `generateOutputs` of typedoc.  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | grunt | <code>grunt</code> | the runtime 'instance' of grunt. |
 | task | <code>grunt.task</code> | the current task |
-| obj | <code>Object</code> | wrapper for options and arguments. |
+| obj | <code>Object</code> | the checked options, as returned by `toArgs`. |
 
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD"></a>
 
-### grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD() ⇒ <code>Promise</code>
-> Run the 'typedoc2md' task.
+### grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD(grunt, task) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
+> Runs the 'typedoc2md' task: checks the options of `task` with `toArgs` and
+>  runs typedoc with them (`executeTypeDoc2MD`). The promise is rejected with
+>  the error of either function.
 
-**Returns**: <code>Promise</code> - ... required by callee to terminate async call (on "then")  
+**Returns**: <code>Promise.&lt;(Object\|undefined)&gt;</code> - resolves with the result of
+                             `executeTypeDoc2MD`.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | the runtime 'instance' of grunt. |
+| task | <code>grunt.task</code> | the current task |
+
+
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
+> Creates the function Grunt calls when the 'typedoc2md' task runs.
+> 
+>  Grunt ignores a Promise returned by a task function. The created
+>  function therefore marks itself as asynchronous with `this.async()`
+>  and finishes the task only after `run` has settled: with `done()` if
+>  it resolves, with `done( error )` if it rejects or throws. Grunt then
+>  reports the message of the error and, with `--stack`, its stack trace
+>  (#145). A value that is no Error is wrapped in one, because Grunt would
+>  take e.g. `done( undefined )` for a success.
+
+**Returns**: <code>function</code> - the task function; Grunt calls it with the task as `this`.  
+**Throws**:
+
+- <code>TypeError</code> If `grunt` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | the runtime 'instance' of grunt, passed to `run`. |
+| [run] | <code>function</code> | runs the task and returns a Promise; defaults to                           `runTaskTypeDoc2MD`. |
+
 
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD"></a>
 
 ### grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD(grunt)
-> Registers the 'typedoc2md' multitask.
+> Registers the 'typedoc2md' multitask. The task function comes from
+>  `createTaskFunction`.
 
 
 | Param | Type |

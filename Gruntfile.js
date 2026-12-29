@@ -15,7 +15,6 @@ const env = {
   BUILDDIR:     `${ strings.BUILD }`,
   CONFDIR:      `${ strings.DOT   }${ strings.CONFIG }`,
   COVERAGEDIR:  path.posix.join( `${ strings.DIST }`, `${ strings.COVERAGE }` ),
-  DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
   LIBDIR:       path.posix.join( `${ strings.SRC  }`, `${ strings.LIB }`     ),
   PACKAGEDIR:   path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }`, `${ strings.PACKAGE }` ),
@@ -35,9 +34,9 @@ module.exports = function( grunt ) {
   require( "load-grunt-config" )( grunt, { configPath: GRUNTCONFDIR, data: env });
   require( "load-grunt-tasks"  )( grunt );
 
-  // run lint and all tests by default before packaging
+  // run all: tests, API documentation, build and the test of the packed plugin
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
-                                         strings.DIST ]);
+                                         strings.TESTPACKAGE ]);
 
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,

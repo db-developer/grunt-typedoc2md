@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md/constants"></a>
 
 ## grunt-typedoc2md/constants
-> constants.js: grunt-typedoc2md
+> src/lib/constants.js: grunt-typedoc2md
+> 
+>  Name and description of the multi-task typedoc2md.
 
 
 * [grunt-typedoc2md/constants](#module_grunt-typedoc2md/constants)

@@ -1,14 +1,18 @@
 /**
- *	options/typedoc2md.js: grunt-typedoc2md
+ *  src/lib/options/typedoc2md.js: grunt-typedoc2md
+ *
+ *  Reads and checks the options of the multi-task typedoc2md.
  *
  *  @module grunt-typedoc2md/options/typedoc2md
  *
  *//*
  *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  typedoc2md.js  is  distributed  WITHOUT ANY  WARRANTY; without  even the
- *  implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *  Contributors: db-developer
  *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 
@@ -48,14 +52,14 @@ const _DRYRUN_ENV = { "true": true, "false": false };
 /**
  *  Checks an option that is either `true` or `false` (#114).
  *
+ *  @function module:grunt-typedoc2md/options/typedoc2md.checkBoolean
  *  @param  {string} option  the name of the option, for the message
  *  @param  {*}      value   the value of the option
  *  @return {boolean|undefined} the value; `undefined` if the option is not
  *                           set (`undefined` or `null`)
  *  @throws {TypeError}      If `value` is anything else.
- *  @ignore
  */
-function _checkBoolean( option, value ) {
+module.exports.checkBoolean = function checkBoolean( option, value ) {
   if (( value === undefined ) || ( value === null )) { return undefined; }
   if ( typeof value !== "boolean" ) {
        throw new TypeError( `Invalid value for option '${ option }': ${ _STRINGS.ERROR_MSG_INVALID_BOOLEAN } ${ util.inspect( value )}` );
@@ -118,7 +122,7 @@ module.exports.getConfig = function getConfig( value ) {
  *                        nor `""`.
  */
 module.exports.getDryrun = function getDryrun( value ) {
-  const option = _checkBoolean( _STRINGS.DRYRUN, value );
+  const option = module.exports.checkBoolean( _STRINGS.DRYRUN, value );
   if ( option !== undefined ) { return option; }
 
   const env = process.env.DRYRUN;
@@ -139,7 +143,7 @@ module.exports.getDryrun = function getDryrun( value ) {
  *  @throws {TypeError}   If `value` is neither `true` nor `false`.
  */
 module.exports.getMarkdown = function getMarkdown( value ) {
-  return _checkBoolean( _STRINGS.PLUGIN, value ) ?? module.exports.getOptions()[ _STRINGS.PLUGIN ];
+  return module.exports.checkBoolean( _STRINGS.PLUGIN, value ) ?? module.exports.getOptions()[ _STRINGS.PLUGIN ];
 }
 
 /**
@@ -149,7 +153,8 @@ module.exports.getMarkdown = function getMarkdown( value ) {
  *
  *  `dryrun` is determined by `getDryrun`: if the option is not set, the
  *  environment variable `DRYRUN` decides (#77). `typedoc-plugin-markdown`
- *  is determined by `getMarkdown` (#114).
+ *  is determined by `getMarkdown` (#114). Options the task does not know
+ *  are dropped (#145).
  *
  *  @function module:grunt-typedoc2md/options/typedoc2md.getTaskOptions
  *  @param  {grunt.task}  task
@@ -164,13 +169,14 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
   const  checked  = { dryrun:              module.exports.getDryrun(   taskopts.dryrun ),
                       [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( taskopts[ _STRINGS.PLUGIN ])};
   const  dfltopts = JSON.parse( JSON.stringify( module.exports.getOptions()));
-  const  options  = JSON.parse( JSON.stringify( taskopts ));
+  const  known    = Object.entries( taskopts ).filter(([ name ]) => Object.hasOwn( dfltopts, name ));
+  const  options  = JSON.parse( JSON.stringify( Object.fromEntries( known )));
   return Object.assign( dfltopts, options, checked );
 }
 
 /**
  *  Checks the options of the task 'typedoc2md' and resolves with an object
- *  that holds them. Options the task does not know are kept.
+ *  that holds them. Options the task does not know are dropped (#145).
  *
  *  The promise is rejected if `grunt` or `task` is missing. It is also rejected
  *  if `dryrun` or the environment variable `DRYRUN`
@@ -191,8 +197,7 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( task  === null ) || ( task  === undefined )) { throw new Error( _STRINGS.ERROR_MSG_MISSING_TASK  ); }
 
   options = options || module.exports.getTaskOptions( task );
-  return { ...options,
-           dryrun:              module.exports.getDryrun(   options.dryrun ),
+  return { dryrun:              module.exports.getDryrun(   options.dryrun ),
            config:              module.exports.getConfig(   options.config ),
            [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( options[ _STRINGS.PLUGIN ])
   };
