@@ -50,9 +50,13 @@ const _STRINGS = _init_STRINGS();
 
 /**
  *  Tries to load typedoc package
- * 
+ *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.getTypeDoc
- *  @returns module typedoc
+ *  @param   {grunt}  [grunt] logs an error if the package cannot be loaded;
+ *                            without it, nothing is logged.
+ *  @param   {string} [pkg]   the name of the package; defaults to `typedoc`.
+ *  @returns {Promise<Object>} resolves with the module typedoc; rejected with
+ *                            the error of `require` if it cannot be loaded.
  */
 module.exports.getTypeDoc = function getTypeDoc( grunt, pkg = _STRINGS.PACKAGE ) {
   try { return Promise.resolve( require( pkg ))}
@@ -124,7 +128,9 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
  *  @param  {grunt.task}  task  the current task
- *  @param  {Object}      obj   wrapper for options and arguments.
+ *  @param  {Object}      obj   the checked options, as returned by `toArgs`.
+ *  @return {Promise<Object|undefined>} resolves with `obj` in a dry run, else
+ *                              with the result of `generateOutputs` of typedoc.
  */
 module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task, obj ) {
   if ( ! obj ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OBJ ); }
@@ -163,11 +169,16 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
 }
 
 /**
- *  Run the 'typedoc2md' task.
+ *  Runs the 'typedoc2md' task: checks the options of `task` with `toArgs` and
+ *  runs typedoc with them (`executeTypeDoc2MD`). The promise is rejected with
+ *  the error of either function.
  *
  *  @async
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD
- *  @return {Promise} ... required by callee to terminate async call (on "then")
+ *  @param  {grunt}       grunt the runtime 'instance' of grunt.
+ *  @param  {grunt.task}  task  the current task
+ *  @return {Promise<Object|undefined>} resolves with the result of
+ *                              `executeTypeDoc2MD`.
  */
 module.exports.runTaskTypeDoc2MD = async function runTaskTypeDoc2MD( grunt, task ) {
   const obj = await _m.options.toArgs( grunt, task );

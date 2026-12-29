@@ -20,11 +20,11 @@
 * [grunt-typedoc2md/tasks](api.md/tasks/index.md#module_grunt-typedoc2md/tasks)
     * [.registerMultiTaskTypeDoc2MD(grunt)](api.md/tasks/index.md#module_grunt-typedoc2md/tasks.registerMultiTaskTypeDoc2MD)
 * [grunt-typedoc2md/tasks/typedoc2md](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md)
-    * [.getTypeDoc()](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒
+    * [.getTypeDoc([grunt], [pkg])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.getTypeDoc) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.readJSON(grunt, config)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
-    * [.executeTypeDoc2MD(grunt, task, obj)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD)
-    * [.runTaskTypeDoc2MD()](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise</code>
+    * [.executeTypeDoc2MD(grunt, task, obj)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
+    * [.runTaskTypeDoc2MD(grunt, task)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTaskTypeDoc2MD(grunt)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD)
 
