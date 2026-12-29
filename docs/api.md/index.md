@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md"></a>
 
 ## grunt-typedoc2md
-> Package interface of grunt-typedoc2md<br />
+> src/lib/index.js: grunt-typedoc2md
+> 
+>  Package interface of grunt-typedoc2md<br />
 >  All static members of this module are available for 3rd party access.
 
 

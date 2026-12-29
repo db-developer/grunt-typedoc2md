@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md/options"></a>
 
 ## grunt-typedoc2md/options
-> index.js: grunt-typedoc2md/options
+> src/lib/options/index.js: grunt-typedoc2md
+> 
+>  Interface of the options modules.
 
 
 <br><a name="module_grunt-typedoc2md/options.toArgs"></a>

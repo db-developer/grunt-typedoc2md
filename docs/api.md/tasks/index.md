@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md/tasks"></a>
 
 ## grunt-typedoc2md/tasks
-> index.js: grunt-typedoc2md/tasks
+> src/lib/tasks/index.js: grunt-typedoc2md
+> 
+>  Interface of the tasks modules.
 
 
 <br><a name="module_grunt-typedoc2md/tasks.registerMultiTaskTypeDoc2MD"></a>

@@ -1,14 +1,18 @@
 /**
- *	tasks/typedoc2md.js: grunt-typedoc2md
+ *  src/lib/tasks/typedoc2md.js: grunt-typedoc2md
+ *
+ *  Registers the multi-task typedoc2md and runs typedoc.
  *
  *  @module grunt-typedoc2md/tasks/typedoc2md
  *
  *//*
  *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  tasks/typedoc2md.js is distributed WITHOUT ANY WARRANTY; without even the
- *  implied warranty of MERCHANTABILITY  or FITNESS FOR A PARTICULAR PURPOSE.
+ *  Contributors: db-developer
  *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

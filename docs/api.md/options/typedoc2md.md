@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md/options/typedoc2md"></a>
 
 ## grunt-typedoc2md/options/typedoc2md
-> options/typedoc2md.js: grunt-typedoc2md
+> src/lib/options/typedoc2md.js: grunt-typedoc2md
+> 
+>  Reads and checks the options of the multi-task typedoc2md.
 
 
 * [grunt-typedoc2md/options/typedoc2md](#module_grunt-typedoc2md/options/typedoc2md)

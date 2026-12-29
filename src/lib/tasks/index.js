@@ -1,14 +1,18 @@
 /**
- *	index.js: grunt-typedoc2md/tasks
+ *  src/lib/tasks/index.js: grunt-typedoc2md
+ *
+ *  Interface of the tasks modules.
  *
  *  @module grunt-typedoc2md/tasks
  *
  *//*
  *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  index.js  is distributed WITHOUT ANY WARRANTY; without even the implied
- *  warranty  of  MERCHANTABILITY  or  FITNESS  FOR  A PARTICULAR  PURPOSE.
+ *  Contributors: db-developer
  *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

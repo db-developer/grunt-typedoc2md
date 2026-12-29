@@ -1,15 +1,19 @@
 /**
- *	Package interface of grunt-typedoc2md<br />
+ *  src/lib/index.js: grunt-typedoc2md
+ *
+ *  Package interface of grunt-typedoc2md<br />
  *  All static members of this module are available for 3rd party access.
  *
  *  @module grunt-typedoc2md
  *
  *//*
  *  © 2024 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  index.js is distributed WITHOUT ANY WARRANTY; without even the implied
- *  warranty of  MERCHANTABILITY  or  FITNESS  FOR  A PARTICULAR  PURPOSE.
+ *  Contributors: db-developer
  *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

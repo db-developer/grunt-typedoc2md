@@ -2,7 +2,9 @@
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md"></a>
 
 ## grunt-typedoc2md/tasks/typedoc2md
-> tasks/typedoc2md.js: grunt-typedoc2md
+> src/lib/tasks/typedoc2md.js: grunt-typedoc2md
+> 
+>  Registers the multi-task typedoc2md and runs typedoc.
 
 
 * [grunt-typedoc2md/tasks/typedoc2md](#module_grunt-typedoc2md/tasks/typedoc2md)
