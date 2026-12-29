@@ -24,6 +24,10 @@ the documentation is complete, and a run that fails should say why.
   installation.
 - `typedoc-plugin-markdown` is added to the typedoc plugins by default;
   switched off, typedoc writes its own HTML.
+- The task fails if typedoc reports an error, or if its option `config` is
+  missing or invalid; the message names the reason.
+- A dry run, switched on by the option `dryrun` or the environment variable
+  `DRYRUN`, shows the typedoc options without running typedoc.
 - The JSON file must name the output folder, because typedoc empties this
   folder before it writes.
 - The packed plugin is tested with the current versions of typedoc and
@@ -37,25 +41,7 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 1.1.0 | minor | failures become visible, dry run by environment variable | implemented, not released |
 | 2.0.0 | major | peer dependencies, checked options | announced |
-
-<!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
-
-📦 implemented, not released yet
-
-<!-- volatile end -->
-
-### 1.1.0: failures become visible
-
-- 📦 **Errors of typedoc make the task fail.** Before, the task succeeded
-  although the documentation was missing or incomplete. Builds that
-  succeeded by mistake fail afterwards ([#100](https://github.com/db-developer/grunt-typedoc2md/issues/100)).
-- 📦 **A missing or invalid `config` is named.** The task fails with a
-  message that names the option, also in a dry run ([#113](https://github.com/db-developer/grunt-typedoc2md/issues/113)).
-- 📦 **`DRYRUN=true` switches on the dry run.** The environment variable
-  works as in the other db-developer Grunt plugins; the option `dryrun`
-  wins over it ([#77](https://github.com/db-developer/grunt-typedoc2md/issues/77)).
 
 ### 2.0.0: peer dependencies and checked options
 
