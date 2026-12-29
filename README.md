@@ -98,7 +98,14 @@ The options are checked before the task does any work, also in a
 | `true` | Markdown |
 | `false` | the default output of typedoc |
 | not set, `undefined`, `null` | the default `true` |
-| any other value | [deprecated](#versioning): like `false`; from version 2.0.0 on, the task fails |
+| any other value (also `"true"` and `"false"`) | the task fails with `Invalid value for option 'typedoc-plugin-markdown': expected true or false, got <value>` |
+
+A value from the environment is a string, and the task rejects a string
+instead of guessing its meaning. Convert it yourself:
+
+```javascript
+environment: { options: { "typedoc-plugin-markdown": process.env.MARKDOWN !== "false" }}   // only "false" switches it off
+```
 
 The task fails if typedoc reports an error, for example a type error in the
 sources, an unknown typedoc option or an output that cannot be written
@@ -157,7 +164,7 @@ is written. The first of these that is set applies:
 | `true` | dry run |
 | `false` | typedoc runs, also if `DRYRUN` is `"true"` |
 | not set, `undefined`, `null` | `DRYRUN` decides |
-| any other value (also `"true"` and `"false"`) | [deprecated](#versioning): `DRYRUN` decides; from version 2.0.0 on, the task fails |
+| any other value (also `"true"` and `"false"`) | the task fails with `Invalid value for option 'dryrun': expected true or false, got <value>` |
 
 | Value of the environment variable `DRYRUN` | Result |
 | --- | --- |
@@ -272,10 +279,5 @@ Deprecated at the moment:
   with version 2.0.0 they become peer dependencies, so your project chooses
   their versions. You can add both to your `devDependencies` today
 - Grunt versions before 1.3.0: version 2.0.0 requires Grunt 1.3.0 or later
-- values of the option `typedoc-plugin-markdown` other than `true` and
-  `false`: they have the effect of `false`; from version 2.0.0 on, the task
-  fails
-- values of the option `dryrun` other than `true` and `false`: they count as
-  not set; from version 2.0.0 on, the task fails
 
 [\[TOP\]](#grunt-typedoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

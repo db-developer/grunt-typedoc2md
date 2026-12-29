@@ -11,6 +11,7 @@
     * [~getOptions()](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getOptions) ⇒ <code>Object</code>
     * [~getConfig(value)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getConfig) ⇒ <code>string</code>
     * [~getDryrun([value])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getDryrun) ⇒ <code>boolean</code>
+    * [~getMarkdown([value])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getMarkdown) ⇒ <code>boolean</code>
     * [~getTaskOptions(task)](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..getTaskOptions) ⇒ <code>Object</code>
     * [~toArgs(grunt, task, [options])](api.md/options/typedoc2md.md#module_grunt-typedoc2md/options/typedoc2md..toArgs) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
 * [grunt-typedoc2md/tasks](api.md/tasks/index.md#module_grunt-typedoc2md/tasks)

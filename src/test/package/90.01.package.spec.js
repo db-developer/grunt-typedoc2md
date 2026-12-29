@@ -15,6 +15,7 @@
  *  - #99 docs: explain how to get an overview of all modules
  *  - #100 fix: the task succeeds although typedoc reports errors
  *  - #113 fix: missing or invalid option config fails late, and not in a dry run
+ *  - #114 feat!: reject invalid values of the options typedoc-plugin-markdown and dryrun
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -54,12 +55,14 @@ const TEMPLATEDIR = path.resolve( __dirname, "../templates/package" );
  *
  *  @param  {string} target   the target of typedoc2md
  *  @param  {string} [dryrun] the value of DRYRUN for the run; not set if omitted
+ *  @param  {Object<string, string>} [extra] further environment variables of the run (#114)
  *  @returns {{status: number, output: string}} exit code and output
  */
-function runTarget( target, dryrun ) {
+function runTarget( target, dryrun, extra = { }) {
   const env = { ...process.env };
   delete env.DRYRUN;
   if ( dryrun !== undefined ) { env.DRYRUN = dryrun; }
+  Object.assign( env, extra );
   const result = spawnSync( process.execPath, [ "run.js", `typedoc2md:${ target }` ], { cwd: CWD, env, encoding: "utf8" });
   return { status: result.status, output: `${ result.stdout }${ result.stderr }` };
 }
@@ -168,6 +171,22 @@ describe( "90.01.package.spec.js - Testing the packed plugin", function () {
         expect( result.status ).not.to.be( 0 );
         expect( result.output ).to.contain( target === "noconfig" ? "Missing option 'config'" : "error reading config" );
         expect( result.output ).not.to.contain( "Will execute" );
+    });
+  }
+  for ( const [ target, option ] of [[ "wrongdryrun", "dryrun" ], [ "wrongplugin", "typedoc-plugin-markdown" ]]) {
+    it( `Target '${ target }' should fail because of the option '${ option }' and write nothing (#114)`, function () {
+        const result = runTarget( target );
+        expect( result.status ).not.to.be( 0 );
+        expect( result.output ).to.contain( `Invalid value for option '${ option }': expected true or false, got 'false'` );
+        expect( fs.readdirSync( path.join( CWD, "docs" ))).to.eql([ "own.md" ]);
+    });
+  }
+  // the README example of a value from the environment
+  for ( const [ markdown, file ] of [[ "false", "index.html" ], [ "true", "README.md" ]]) {
+    it( `Target 'environment' of the README with MARKDOWN=${ markdown } should write '${ file }' (#114)`, function () {
+        const result = runTarget( "environment", undefined, { MARKDOWN: markdown });
+        expect( result.status ).to.be( 0 );
+        expect( exists( `docs/api/${ file }` )).to.be( true );
     });
   }
   it( "Target 'broken' should fail with the error of typedoc and keep the folder docs/ (#100)", function () {
