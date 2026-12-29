@@ -213,7 +213,12 @@ relative to the file, let typedoc read it: name it in the typedoc option
 ### dry run
 
 A dry run only logs the typedoc options; typedoc does not run, and nothing
-is written. The first of these that is set applies:
+is written. The log shows the options of the JSON file given by `config`,
+with `typedoc-plugin-markdown` already added to or removed from the list
+`plugin`. typedoc's own configuration files are not read in a dry run, so
+options and plugins that only they contain are not shown.
+
+The first of these that is set decides whether the task runs dry:
 
 1. the option `dryrun`,
 2. the environment variable `DRYRUN`,

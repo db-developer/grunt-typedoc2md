@@ -22,6 +22,7 @@
  *  - #151 fix: a list of plugins in typedoc.json, package.json or tsconfig.json overrides the task
  *  - #154 fix: a typedoc option plugin that is a string is lost or not removed
  *  - #157 fix: ignore $schema in the JSON file of the option config and document the limits of the file
+ *  - #159 fix: a dry run logs the list of plugins before typedoc-plugin-markdown is applied
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -182,6 +183,14 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
         expect( result.output ).to.contain( "Will execute: typedoc with config" );
         expect( fs.readdirSync( path.join( cwd, "docs" ))).to.eql([ "own.md" ]);
     });
+    for ( const [ target, shown ] of [[ "always", true ], [ "other", false ]]) {
+      it( `Target '${ target }' of the README should ${ shown ? "" : "not " }show the markdown plugin in a dry run (#159)`, function () {
+          const result = runTarget( cwd, target, "true" );
+          expect( result.status ).to.be( 0 );
+          expect( result.output ).to.contain( "Will execute: typedoc with config" );
+          expect( result.output.includes( "\"plugin\":[\"typedoc-plugin-markdown\"]" )).to.be( shown );
+      });
+    }
     // the README examples of section "dry run": 'DRYRUN=true grunt typedoc2md',
     // the option that wins over DRYRUN, and 'DRYRUN= grunt typedoc2md' (#77)
     it( "Target 'always' with DRYRUN=true should log the typedoc options and write nothing (#77)", function () {
