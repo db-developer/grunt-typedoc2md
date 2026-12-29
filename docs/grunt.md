@@ -294,7 +294,7 @@ follows two rules:
 
 Newer Node.js versions are allowed, but not tested by the CI: for packages
 of this size, maintaining further versions costs
-one developer more than
+[one developer](design-decisions.md#one-developer-many-projects) more than
 it brings.
 
 As with outdated dependencies, the project does not build on outdated
