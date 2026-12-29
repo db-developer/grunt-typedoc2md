@@ -26,9 +26,9 @@ during a Grunt build.
   - [Roadmap: goal, planned releases, known limits and ideas](docs/roadmap.md)
 - Developers
   - [Testing grunt-typedoc2md](docs/grunt.md#testing)
-  - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#testing)
-  - [Build grunt-typedoc2md from scratch](docs/grunt.md#building)
-  - [NPM integration of grunt-typedoc2md](docs/grunt.md#npm-integration)
+  - [Code coverage of tests for grunt-typedoc2md](docs/grunt.md#one-test-run-with-lint-and-coverage)
+  - [Build grunt-typedoc2md from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
+  - [NPM integration of grunt-typedoc2md](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-typedoc2md](docs/api.index.md)
