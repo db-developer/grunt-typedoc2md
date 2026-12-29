@@ -105,7 +105,7 @@ target; a target's `options` override those of the task.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `config` | `false`: not set, the task fails | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output folder in `out`; the task fails if the file cannot be read or `out` is missing. **typedoc removes the folder `out` before it writes its output**, so use a folder that contains nothing else. |
+| `config` | `false`: not set, the task fails | Path of a JSON file with typedoc options, relative to the current working directory. The file is read as JSON and must name the output, usually the folder `out` (see [output](#output)); the task fails if the file cannot be read or names no output. **typedoc removes the output folder before it writes**, so use a folder that contains nothing else. |
 | `typedoc-plugin-markdown` | `true` | `true` adds `typedoc-plugin-markdown` to the list `plugin` of the typedoc options, `false` removes it, so typedoc creates its default output instead of Markdown. |
 | `dryrun` | `DRYRUN`, else `false` | `true` only logs the typedoc options that would be used and does not run typedoc, see [dry run](#dry-run). |
 
@@ -201,7 +201,8 @@ typedoc as options, which differs from a file that typedoc reads itself:
 
 To use an existing typedoc configuration with `extends` or with paths
 relative to the file, let typedoc read it: name it in the typedoc option
-`options`. The JSON file given by `config` then only needs `out` in addition:
+`options`. The JSON file given by `config` then only needs the output in
+addition:
 
 ```json
 {
@@ -209,6 +210,39 @@ relative to the file, let typedoc read it: name it in the typedoc option
   "out":      "./docs/api"
 }
 ```
+
+### output
+
+These typedoc options in the JSON file given by `config` say what typedoc
+writes:
+
+| Typedoc option | Output |
+| --- | --- |
+| `out` | a folder with Markdown, or with the default output of typedoc if `typedoc-plugin-markdown` is `false` |
+| `html`, `markdown` | a folder with HTML or Markdown; `markdown` is an option of the markdown plugin (since 2.2.0 also without `out`) |
+| `json` | a JSON file (since 2.2.0 also without `out`) |
+| `outputs` | a list of outputs (since 2.2.0) |
+| `"emit": "none"` | none: typedoc only checks the sources, and an existing output stays as it is (since 2.2.0) |
+
+The following example writes Markdown and HTML in one run:
+
+```json
+{
+  "entryPoints":  [ "src/index.ts" ],
+  "outputs":      [
+    { "name": "markdown", "path": "./docs/api"  },
+    { "name": "html",     "path": "./docs/html" }
+  ]
+}
+```
+
+typedoc uses `outputs` only if none of `out`, `html`, `json` and `markdown` is
+set, be it in this file or in its own configuration files.
+
+The task fails with `Missing property 'out' in the typedoc options` if the
+file names no output: typedoc would remove its default folder `./docs`
+instead. An empty path counts as no output. Only with `"emit": "none"` in
+this file, no output is needed.
 
 ### dry run
 

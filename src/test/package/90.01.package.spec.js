@@ -23,6 +23,7 @@
  *  - #154 fix: a typedoc option plugin that is a string is lost or not removed
  *  - #157 fix: ignore $schema in the JSON file of the option config and document the limits of the file
  *  - #159 fix: a dry run logs the list of plugins before typedoc-plugin-markdown is applied
+ *  - #170 feat: support the typedoc options emit and outputs
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -176,6 +177,18 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
         expect( read( "docs/separate/modules.md" )).to.contain( "[consumer/helper](consumer/helper/README.md)" );
         expect( read( "docs/separate/README.md"  )).to.contain( "The README of the consumer." );
         expect( read( "docs/separate/README.md"  )).not.to.contain( "modules.md" );
+    });
+    it( "Target 'outputs' should write Markdown and HTML (#170)", function () {
+        const result = runTarget( cwd, "outputs" );
+        expect( result.status ).to.be( 0 );
+        expect( exists( "docs/api/README.md"   )).to.be( true );
+        expect( exists( "docs/html/index.html" )).to.be( true );
+        expect( exists( "docs/own.md"          )).to.be( true );
+    });
+    it( "Target 'emit' should succeed and keep the folder 'out' (#170)", function () {
+        const result = runTarget( cwd, "emit" );
+        expect( result.status ).to.be( 0 );
+        expect( fs.readdirSync( path.join( cwd, "docs" ))).to.eql([ "own.md" ]);
     });
     it( "Target 'dryrun' should log the typedoc options and write nothing (#91)", function () {
         const result = runTarget( cwd, "dryrun" );
