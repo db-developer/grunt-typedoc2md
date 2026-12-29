@@ -58,7 +58,7 @@ planned: they follow when a bug is fixed.
 Both changes repair documented behavior. They are part of a minor release,
 because a run that succeeded by mistake before can fail afterwards.
 
-- **The checks of the typedoc option `validation` run.** typedoc reports
+- 📦 **The checks of the typedoc option `validation` run.** typedoc reports
   their findings, e.g. links without a target, as warnings. An error that a
   typedoc plugin reports during these checks makes the task fail
   ([#150](https://github.com/db-developer/grunt-typedoc2md/issues/150)).
@@ -78,7 +78,8 @@ because a run that succeeded by mistake before can fail afterwards.
   while the output is written, the old documentation is gone.
 - The task runs typedoc once. typedoc's watch mode is not supported.
 - Warnings of typedoc never make the task fail, also not with the typedoc
-  option `treatWarningsAsErrors`: only typedoc's command line evaluates it.
+  options `treatWarningsAsErrors` and `treatValidationWarningsAsErrors`: only
+  typedoc's command line evaluates them.
 - Newer versions of Node.js and Grunt are allowed without an upper bound,
   but not tested.
 

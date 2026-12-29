@@ -136,7 +136,9 @@ The task fails if typedoc reports an error, for example a type error in the
 sources, an unknown typedoc option or an output that cannot be written
 (since 1.1.0). Unless the error occurs while the output is written, the
 existing folder `out` stays as it is. Warnings of typedoc do not make the
-task fail.
+task fail. This includes the findings of the typedoc option `validation`,
+for example links without a target; typedoc switches some of these checks
+on by default.
 
 Further typedoc plugins are listed in `plugin` in the JSON file given by
 `config`, not in the task options.
