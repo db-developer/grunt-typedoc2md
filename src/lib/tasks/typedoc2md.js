@@ -119,64 +119,58 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
  *  every step. Errors found before the output is written keep the folder 'out'
  *  as it is.
  *
+ *  @async
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
  *  @param  {grunt.task}  task  the current task
  *  @param  {Object}      obj   wrapper for options and arguments.
  */
-module.exports.executeTypeDoc2MD = function executeTypeDoc2MD( grunt, task, obj ) {
-  return new Promise(( resolve, reject ) => {
-    try {
-      if ( ! obj ) {
-           throw new Error( _STRINGS.ERROR_MSG_MISSING_OBJ );
-      }
-      else if (( obj?.config === undefined ) || ( obj?.config === null )) {
-           throw new Error( _STRINGS.ERROR_MSG_MISSING_CONFIG );
-      }
-      else if (( obj[ _STRINGS.PLUGIN ] === undefined ) || ( obj[ _STRINGS.PLUGIN ] === null )) {
-           throw new Error( _STRINGS.ERROR_MSG_MISSING_PLUGIN );
-      }
-      else module.exports.getTypeDoc( grunt ).then(( typedoc ) => {
-        const config  = module.exports.readJSON( grunt, obj?.config ) || { };
-        const logmsg = `Will execute: typedoc with config ${ JSON.stringify( config ) }`;
+module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task, obj ) {
+  if ( ! obj ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OBJ ); }
+  if (( obj.config === undefined ) || ( obj.config === null )) {
+       throw new Error( _STRINGS.ERROR_MSG_MISSING_CONFIG );
+  }
+  if (( obj[ _STRINGS.PLUGIN ] === undefined ) || ( obj[ _STRINGS.PLUGIN ] === null )) {
+       throw new Error( _STRINGS.ERROR_MSG_MISSING_PLUGIN );
+  }
 
-        if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT )}
+  const typedoc = await module.exports.getTypeDoc( grunt );
+  const config  = module.exports.readJSON( grunt, obj.config ) || { };
+  const logmsg  = `Will execute: typedoc with config ${ JSON.stringify( config ) }`;
 
-        if ( obj?.dryrun === true ) {
-            grunt.log.ok( logmsg );
-            return resolve( obj );
-        }
-        else grunt.verbose.ok( logmsg );
+  if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT ); }
 
-        module.exports.setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
+  if ( obj.dryrun === true ) {
+       grunt.log.ok( logmsg );
+       return obj;
+  }
+  grunt.verbose.ok( logmsg );
 
-        return typedoc.Application.bootstrapWithPlugins( config ).then(( app ) => {
-          const check = ( ok ) => {
-            if (( ! ok ) || app.logger.hasErrors()) { throw new Error( _STRINGS.ERROR_MSG_TYPEDOC_ERRORS )}
-          };
+  module.exports.setMarkdownPlugin( config, obj[ _STRINGS.PLUGIN ]);
 
-          check( true );                                        // typedoc options, plugins
-          return app.convert().then(( project ) => {
-            check( project );                                   // sources: no project on errors
-            return app.generateOutputs( project );
-          }).then(( result ) => { check( true ); return result });  // output
-        }).then(( obj ) => { resolve( obj )});
-      }).catch(( error ) => { reject( error )}); 
-    }
-    catch( error ) { reject( error )}
-  });
+  const app   = await typedoc.Application.bootstrapWithPlugins( config );
+  const check = ( ok ) => {
+    if (( ! ok ) || app.logger.hasErrors()) { throw new Error( _STRINGS.ERROR_MSG_TYPEDOC_ERRORS ); }
+  };
+
+  check( true );                                        // typedoc options, plugins
+  const project = await app.convert();
+  check( project );                                     // sources: no project on errors
+  const result  = await app.generateOutputs( project );
+  check( true );                                        // output
+  return result;
 }
 
 /**
  *  Run the 'typedoc2md' task.
  *
+ *  @async
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD
  *  @return {Promise} ... required by callee to terminate async call (on "then")
  */
-module.exports.runTaskTypeDoc2MD = function runTaskTypeDoc2MD( grunt, task ) {
-  let    promise = _m.options.toArgs( grunt, task ); // prepare args for test runs ...
-         promise = promise.then(( obj ) => { return module.exports.executeTypeDoc2MD( grunt, task, obj )});
-  return promise;
+module.exports.runTaskTypeDoc2MD = async function runTaskTypeDoc2MD( grunt, task ) {
+  const obj = await _m.options.toArgs( grunt, task );
+  return module.exports.executeTypeDoc2MD( grunt, task, obj );
 }
 
 /**

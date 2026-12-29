@@ -176,30 +176,21 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  (see `getConfig`), or if `typedoc-plugin-markdown` has an invalid value
  *  (see `getMarkdown`).
  *
+ *  @async
  *  @function module:grunt-typedoc2md/options/typedoc2md.toArgs
  *  @param  {grunt}                   grunt
  *  @param  {grunt.task}              task
  *  @param  {Object}                  [options] used instead of the options of the task
  *  @return {Promise<Array<Object>>}  { args, opts }
  */
-module.exports.toArgs = function toArgs( grunt, task, options ) {
-  return new Promise(( resolve, reject ) => {
-    if (( grunt === null ) || ( grunt === undefined )) {
-          return reject( new Error( _STRINGS.ERROR_MSG_MISSING_GRUNT ));
-    }
-    else  if (( task === null ) || ( task === undefined )) {
-          return reject( new Error( _STRINGS.ERROR_MSG_MISSING_TASK ));
-    }
-    else {
-          options = options || module.exports.getTaskOptions( task );
-    }
-    try {
-          resolve({ ...options,
-                    dryrun:              module.exports.getDryrun(   options.dryrun ),
-                    config:              module.exports.getConfig(   options.config ),
-                    [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( options[ _STRINGS.PLUGIN ])
-          });
-    }
-    catch( error ) { reject( error ); }
-  });
+module.exports.toArgs = async function toArgs( grunt, task, options ) {
+  if (( grunt === null ) || ( grunt === undefined )) { throw new Error( _STRINGS.ERROR_MSG_MISSING_GRUNT ); }
+  if (( task  === null ) || ( task  === undefined )) { throw new Error( _STRINGS.ERROR_MSG_MISSING_TASK  ); }
+
+  options = options || module.exports.getTaskOptions( task );
+  return { ...options,
+           dryrun:              module.exports.getDryrun(   options.dryrun ),
+           config:              module.exports.getConfig(   options.config ),
+           [ _STRINGS.PLUGIN ]: module.exports.getMarkdown( options[ _STRINGS.PLUGIN ])
+  };
 }
