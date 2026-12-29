@@ -49,12 +49,12 @@ environment variable `DRYRUN` decides (`getDryrun`). typedoc writes to
   bundle. The task `call_rollup` of `grunt-call-rollup` runs Rollup with
   this file; the input and output file come from
   `.config/grunt/call_rollup.js`.
-  `src/tasks/*.js` is copied into `build/tasks/`, together with the root
-  Markdown files, `LICENSE` and `docs/`. `grunt-jsonfile` writes
-  `build/package.json` from the root `package.json` without `scripts` and
-  `devDependencies`; it keeps `peerDependencies`.
-- Instead of the base rule: the package still contains `AGENTS.md` and
-  `docs/` (see `files` in `package.json`).
+- `src/tasks/*.js` is copied into `build/tasks/`; `AI.md`, `CHANGELOG.md`,
+  `LICENSE` and `README.md` are copied into `build/`. The copy step copies
+  only what the package contains (see `files` in `package.json`; tests check
+  it). `grunt-jsonfile` writes `build/package.json` from the root
+  `package.json` without `scripts` and `devDependencies`; it keeps
+  `peerDependencies`.
 - There are no `dependencies`: the consuming project provides `typedoc`
   (`>=0.27.0`), `typedoc-plugin-markdown` (`>=4.3.0`) and `grunt`
   (`>=1.3.0`). They are peer dependencies, open upwards, and also

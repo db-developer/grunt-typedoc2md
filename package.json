@@ -27,10 +27,8 @@
     "markdown"
   ],
   "files": [
-    "docs",
     "tasks",
     "lib",
-    "AGENTS.md",
     "AI.md",
     "CHANGELOG.md"
   ],
