@@ -45,7 +45,7 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 2.1.0 | minor | Plugins and checks of typedoc | planned |
+| 2.1.0 | minor | Plugins and checks of typedoc | implemented, not released |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
@@ -76,6 +76,10 @@ because a run that succeeded by mistake before can fail afterwards.
 
 - The typedoc options are read from a JSON file. Other formats that typedoc
   itself supports, such as `typedoc.config.js`, cannot be used.
+- Relative paths in this JSON file start at the current working directory,
+  not at the folder of the file, and `extends` is not supported. A file that
+  needs either can be named in the typedoc option `options` (see
+  [usage](../README.md#usage)).
 - typedoc lists modules only if there are several entry points (see
   [overview of all modules](../README.md#overview-of-all-modules)).
 - typedoc empties the output folder before it writes. If an error occurs

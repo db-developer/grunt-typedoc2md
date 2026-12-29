@@ -52,7 +52,7 @@ Newer versions, also new major versions, are allowed but not tested; you
 use them at your own risk. If a newer typedoc offers an option that this
 plugin does not know, set it in the JSON file named by the option `config`
 (see [usage](#usage)): its content reaches typedoc unchanged, except for
-the list `plugin`.
+the list `plugin` and the key `$schema`.
 
 Every version of typedoc-plugin-markdown supports only certain versions of
 typedoc, 4.3.0 for example only typedoc 0.27. Update both together.
@@ -190,7 +190,25 @@ module.exports = function ( grunt, options ) {
 ```
 
 See the [typedoc options](https://typedoc.org/documents/Options.html) for
-the settings that can be used in the JSON file.
+the settings that can be used in the JSON file. The task passes them to
+typedoc as options, which differs from a file that typedoc reads itself:
+
+| Content of the JSON file | Task `typedoc2md` | File read by typedoc |
+| --- | --- | --- |
+| relative paths, e.g. in `entryPoints` and `out` | start at the current working directory | start at the folder of the file |
+| `extends` | not supported, the task fails with `Unknown option 'extends'` | adds the options of other files |
+| `$schema`, used by editors | ignored (since 2.1.0) | ignored |
+
+To use an existing typedoc configuration with `extends` or with paths
+relative to the file, let typedoc read it: name it in the typedoc option
+`options`. The JSON file given by `config` then only needs `out` in addition:
+
+```json
+{
+  "options":  "./.config/typedoc/existing.typedoc.json",
+  "out":      "./docs/api"
+}
+```
 
 ### dry run
 
