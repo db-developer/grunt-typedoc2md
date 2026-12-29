@@ -26,8 +26,9 @@ the documentation is complete, and a run that fails should say why.
   switched off, typedoc writes its own HTML.
 - The JSON file must name the output folder, because typedoc empties this
   folder before it writes.
-- The packed plugin is tested with the current versions of typedoc and
-  typedoc-plugin-markdown, including the examples of the README.
+- The packed plugin is tested with the current and with the lowest supported
+  versions of Grunt, typedoc and typedoc-plugin-markdown, including the
+  examples of the README.
 
 ## Planned releases
 

@@ -26,6 +26,7 @@ module.exports = {
   JSDOC2MD:     "jsdoc2md",
   JSONFILE:     "jsonfile",
   LIB:          "lib",
+  LOWEST:       "lowest",
   MKDIR:        "mkdir",
   NYCMOCHA:     "nyc_mocha",
   PACKAGE:      "package",
