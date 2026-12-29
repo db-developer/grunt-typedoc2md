@@ -19,17 +19,11 @@
  */
 const _m = { typedoc2md: require( "./typedoc2md" )};
 
-/**
- *  String table
- *  @ignore
- */
-const _STRINGS = { TOARGS: "toArgs" };
-
 // Module exports:
 /**
  *  Register a multitask for typedoc2md.
  *
- *  @see    Function [toArgs]{@link module:grunt-typedoc2md/options/typedoc2md~toArgs}
+ *  @see    Function [toArgs]{@link module:grunt-typedoc2md/options/typedoc2md.toArgs}
  *          published by module typedoc2md for a detailed function description.
  *
  *  @function module:grunt-typedoc2md/options.toArgs
@@ -40,6 +34,4 @@ const _STRINGS = { TOARGS: "toArgs" };
  *  @return {Array<strings>}  obj.args  an array of arguments
  *  @return {Array<any>}      obj.opts  an array of options
  */
-Object.defineProperty( module.exports, _STRINGS.TOARGS, {
-  value:    _m.typedoc2md.toArgs,
-  writable: false, enumerable: true, configurable: false });
+module.exports.toArgs = _m.typedoc2md.toArgs;

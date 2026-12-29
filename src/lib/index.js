@@ -21,14 +21,6 @@ const _m = {
   tasks:    require( "./tasks" )
 }
 
-/**
- *  String table
- *  @ignore
- */
-const _STRINGS = {
-  REGISTERMULTITASKTYPEDOC2MD: "registerMultiTaskTypeDoc2MD",
-}
-
 // Module exports:
 /**
  *  Register a multitask for typedoc2md.
@@ -39,6 +31,4 @@ const _STRINGS = {
  *  @function module:grunt-typedoc2md.registerMultiTaskTypeDoc2MD
  *  @param  {grunt} grunt
  */
-Object.defineProperty( module.exports, _STRINGS.REGISTERMULTITASKTYPEDOC2MD, {
-  value:    _m.tasks.registerMultiTaskTypeDoc2MD,
-  writable: false, enumerable: true, configurable: false });
+module.exports.registerMultiTaskTypeDoc2MD = _m.tasks.registerMultiTaskTypeDoc2MD;
