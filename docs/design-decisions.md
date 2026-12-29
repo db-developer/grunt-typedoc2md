@@ -167,47 +167,20 @@ these libraries can take a function.
 
 **Decision:** The plugins have no helpers that check, convert or reject a
 value that the normal flow already decides (see
-[One developer, many projects](#one-developer-many-projects)). Every
-plugin copies its options first, then checks the options it knows and
-drops the others. The way it copies them decides what happens to a
-function in the options (see
-[the next decision](#grunt-packages-options-are-copied-with-structuredclone-or-with-json)).
+[One developer, many projects](#one-developer-many-projects)). How a
+plugin copies its options, and what then happens to a function or to an
+option it does not know, differs between the plugins; each describes it in
+its [addendum](#addendum-decisions-of-this-project).
 
 **Reason:** Less code means less to test. Every helper needs its own
 tests for every kind of value, and a second check of the same thing can
 disagree with the first.
 
-**Consequences:** The behavior follows Node.js: the message does not name
-the option, and if Node.js changes this behavior, the plugins change with
-it. Values that only the documentation defines (a required option, `true`
-or `false` for a switch) are still checked, because no flow decides them.
-
-### Grunt packages: options are copied with structuredClone or with JSON
-
-**Context:** Tasks can run in parallel, and a task must not change the
-configuration it shares with others. The plugins therefore work on a copy
-of their options. Some use `structuredClone( ... )`, others
-`JSON.parse( JSON.stringify( ... ))`.
-
-**Decision:** Both are allowed, and the choice between them is deliberate
-in every place. Neither has to be replaced by the other to make the
-projects look alike. Functions in the options are not supported, whichever
-way is used.
-
-**Reason:** Both copy nested objects and arrays completely, so later
-changes to the original do not reach the copy. They differ only in values
-that a Grunt configuration does not need: `structuredClone` throws a
-`DataCloneError` for a function and keeps `undefined` and dates; JSON drops
-functions and `undefined` and turns dates into text. A function makes no
-sense as an option: a JSON configuration file cannot hold one, and it
-cannot be passed as a command line parameter.
-
-**Consequences:** With `structuredClone`, a function anywhere in the
-options, also under a key the task does not know, makes the task fail
-before it does any work. With JSON, it is ignored like a value that is not
-set. Neither is a defect. A project may deviate from this decision, e.g.
-for an option that takes instances of classes; it gives the reason in its
-[addendum](#addendum-decisions-of-this-project).
+**Consequences:** The behavior follows Node.js: a message of Node.js does
+not name the option, and if Node.js changes its behavior, the plugins
+change with it. Values that only the documentation defines (a required
+option, `true` or `false` for a switch) are still checked, because no flow
+decides them.
 
 ### Grunt packages: a plugin does not run itself in its own build
 
@@ -291,19 +264,25 @@ interface that is not public works, but it is not recommended.
 
 ### The options are copied with JSON
 
-**Context:** A plugin copies its options with `structuredClone` or with
-JSON, see
-[options are copied with structuredClone or with JSON](#grunt-packages-options-are-copied-with-structuredclone-or-with-json).
+**Context:** Tasks can run in parallel, and they share one configuration.
+The Grunt plugins of db-developer protect the options of a task with a copy,
+but not all in the same way.
 
-**Decision:** This plugin copies them with JSON on purpose. `dryrun` and
-`typedoc-plugin-markdown` are checked before the copy.
+**Decision:** This plugin copies its options with
+`JSON.parse( JSON.stringify( ... ))` on purpose. `dryrun` and
+`typedoc-plugin-markdown` are checked before the copy. Functions are not
+supported as options.
 
-**Reason:** The task gets a complete copy that tasks running in parallel
+**Reason:** The task works on a complete copy that tasks running in parallel
 cannot change. The two switches are checked first, because JSON would drop
-an invalid value, e.g. a function.
+an invalid value, e.g. a function. Support for functions was never intended:
+a JSON configuration file cannot hold a function, and a function cannot be
+passed on as a command line parameter.
 
-**Consequences:** A function as `config` counts as not set, so the task
-fails with the message that the option is missing.
+**Consequences:** A function as `dryrun` or `typedoc-plugin-markdown` makes
+the task fail as an invalid value. A function as `config` counts as not set,
+so the task fails with the message that the option is missing. An option the
+task does not know has no effect, whatever its value is.
 
 <!-- addendum end -->
 
@@ -314,4 +293,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-29 03:52 -->
+<!-- template version: 2026-12-29 05:21 -->
