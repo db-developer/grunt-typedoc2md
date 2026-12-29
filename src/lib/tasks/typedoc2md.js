@@ -18,7 +18,7 @@
  */
 const _m = {
   const:            require( "../constants" ),
-  typedoc2mdopts:   require( "../options/typedoc2md" )
+  options:          require( "../options"   )
 };
 
 /**
@@ -176,7 +176,7 @@ function executeTypeDoc2MD( grunt, task, obj ) {
  *  @return {Promise} ... required by callee to terminate async call (on "then")
  */
 function runTaskTypeDoc2MD( grunt, task ) {
-  let    promise = _m.typedoc2mdopts.toArgs( grunt, task ); // prepare args for test runs ...
+  let    promise = _m.options.toArgs( grunt, task ); // prepare args for test runs ...
          promise = promise.then(( obj ) => { return executeTypeDoc2MD( grunt, task, obj )});
   return promise;
 }
