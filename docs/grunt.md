@@ -101,6 +101,8 @@ above; the files are not renamed:
 
 - `00.02`: the Rollup configuration of the build,
   `.config/rollup/rollup.config.cjs`;
+- `00.03`: the content of the package, `files` in `package.json` and
+  `copy:build`;
 - `02.xx`: `src/lib/options/`, with `02.09` for its `index.js`, instead
   of `20` to `29`;
 - `03.xx`: `src/lib/tasks/`, with `03.09` for its `index.js`, instead of

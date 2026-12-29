@@ -12,6 +12,7 @@
  *  Issues:
  *  - #66 feat!: declare typedoc, typedoc-plugin-markdown and grunt as peer dependencies, open upwards
  *  - #74 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
+ *  - #76 build: the npm package contains AGENTS.md and docs/
  *  - #77 feat: switch on dryrun with the environment variable DRYRUN
  *  - #91 fix: the published package cannot load TypeDoc
  *  - #99 docs: explain how to get an overview of all modules
@@ -117,6 +118,12 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
     it( "Plugin should be installed with 'tasks/tasks.js' and 'lib/index.js' (#74)", function () {
         expect( fs.existsSync( path.join( plugin, "tasks", "tasks.js" ))).to.be( true );
         expect( fs.existsSync( path.join( plugin, "lib",   "index.js" ))).to.be( true );
+    });
+
+    it( "Plugin should contain only the files of the package (#76)", function () {
+        const entries = fs.readdirSync( plugin ).filter(( entry ) => entry !== "node_modules" );
+        expect( entries.sort()).to.eql([ "AI.md", "CHANGELOG.md", "LICENSE", "README.md",
+                                         "lib", "package.json", "tasks" ]);
     });
 
     it( "'package.json' should name 'grunt', 'typedoc' and 'typedoc-plugin-markdown' as peer dependencies only (#66)", function () {

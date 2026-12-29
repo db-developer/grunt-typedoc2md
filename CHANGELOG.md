@@ -25,6 +25,10 @@ All notable changes to this project will be documented in this file.
 - `lib/index.js` is no longer minified and no longer contains an inline
   source map: the code in `node_modules` is readable, with its doc comments,
   and the file is smaller (#78)
+- The package no longer contains `AGENTS.md` and `docs/`: they address
+  people who work on the repository, and the API pages document internal
+  modules that the package ships only as a bundle. The links from
+  `README.md` lead to the repository (#76)
 - `AI.md` names all AI tools used during the development: GitHub Copilot and
   Ollama were missing in the list of tools, Ollama also in the development
   environment (#45)
