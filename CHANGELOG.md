@@ -30,7 +30,7 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [2.0.1] - \<date\>
+## [2.0.1] - 2026-12-29
 
 ### Changed
 
@@ -44,9 +44,6 @@ This file records every change that affects users of the package, including chan
 - `AI.md` names all AI tools used during the development: GitHub Copilot and
   Ollama were missing in the list of tools, Ollama also in the development
   environment (#45)
-- The task loads its options module through the interface of the module,
-  which exports the function under its documented name `toArgs`. The behavior
-  of the task does not change (#88)
 - `CHANGELOG.md` follows the current template of the db-developer packages:
   the introduction says what is recorded, and `[Unreleased]` has all six
   categories of Keep a Changelog (#43)
