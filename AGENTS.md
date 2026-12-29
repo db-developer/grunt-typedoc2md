@@ -42,9 +42,13 @@ environment variable `DRYRUN` decides (`getDryrun`). typedoc writes to
   runs it with this configuration (target `always`) to get a real Grunt
   task object. Do not change it.
 - Rollup bundles `src/lib/index.js` into `build/lib/index.js` (CommonJS,
-  not minified, no source map; `fs` and `path` stay external, typedoc is
-  loaded at runtime with `require`; `ignoreDynamicRequires` in
-  `.config/grunt/rollup.js` keeps this call in the bundle).
+  not minified, no source map; `node:util` stays external: a new Node.js
+  built-in in `src/lib/` needs an entry under `external` in
+  `.config/rollup/rollup.config.cjs`). typedoc is loaded at runtime with
+  `require`; `ignoreDynamicRequires` in the same file keeps this call in the
+  bundle. The task `call_rollup` of `grunt-call-rollup` runs Rollup with
+  this file; the input and output file come from
+  `.config/grunt/call_rollup.js`.
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
   Markdown files, `LICENSE` and `docs/`. `grunt-jsonfile` writes
   `build/package.json` from the root `package.json` without `scripts` and

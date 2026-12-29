@@ -9,6 +9,7 @@ module.exports = {
   BUILD:        "build",
   BUILDRO:      "rollup_build",
   CALL_NPM:     "call_npm",
+  CALL_ROLLUP:  "call_rollup",
   CHKOUTDATED:  "check_outdated",
   CLEAN:        "clean",
   CONF:         "conf",
