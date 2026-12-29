@@ -25,6 +25,7 @@
     * [.setMarkdownPlugin([config], [enabled])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD)
     * [.runTaskTypeDoc2MD()](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise</code>
+    * [.createTaskFunction(grunt, [run])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTaskTypeDoc2MD(grunt)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD)
 
 <!-- markdownlint-disable-file -->

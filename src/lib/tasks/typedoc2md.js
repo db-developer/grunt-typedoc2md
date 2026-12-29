@@ -30,6 +30,7 @@ function _init_STRINGS() {
   const missingproperty   = "Missing property";
 
   return {
+    ERROR_MSG_MISSING_GRUNT:        "createTaskFunction: missing parameter 'grunt'",
     ERROR_MSG_MISSING_OBJ:          `${ executetypedoc2md }: ${ missingproperty } 'obj'.`,
     ERROR_MSG_MISSING_CONFIG:       `${ executetypedoc2md }: ${ missingproperty } 'obj.config'.`,
     ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options.`,
@@ -174,17 +175,43 @@ module.exports.runTaskTypeDoc2MD = async function runTaskTypeDoc2MD( grunt, task
 }
 
 /**
- *  Registers the 'typedoc2md' multitask.
+ *  Creates the function Grunt calls when the 'typedoc2md' task runs.
+ *
+ *  Grunt ignores a Promise returned by a task function. The created
+ *  function therefore marks itself as asynchronous with `this.async()`
+ *  and finishes the task only after `run` has settled: with `done()` if
+ *  it resolves, with `done( error )` if it rejects or throws. Grunt then
+ *  reports the message of the error and, with `--stack`, its stack trace
+ *  (#145). A value that is no Error is wrapped in one, because Grunt would
+ *  take e.g. `done( undefined )` for a success.
+ *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.createTaskFunction
+ *  @param  {grunt}    grunt the runtime 'instance' of grunt, passed to `run`.
+ *  @param  {Function} [run] runs the task and returns a Promise; defaults to
+ *                           `runTaskTypeDoc2MD`.
+ *  @return {Function} the task function; Grunt calls it with the task as `this`.
+ *  @throws {TypeError} If `grunt` is missing.
+ */
+module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
+  if ( ! grunt ) { throw new TypeError( _STRINGS.ERROR_MSG_MISSING_GRUNT ); }
+  return function taskFunction() {
+    const task   = this;
+    const done   = task.async();
+    const runner = run ?? module.exports.runTaskTypeDoc2MD;
+    Promise.resolve().then(() => runner( grunt, task ))
+                     .then((       ) => { done(); },
+                           ( error ) => { done( error instanceof Error ? error : new Error( String( error ))); });
+  };
+}
+
+/**
+ *  Registers the 'typedoc2md' multitask. The task function comes from
+ *  `createTaskFunction`.
  *
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD
  *  @param  {grunt} grunt
  */
 module.exports.registerMultiTaskTypeDoc2MD = function registerMultiTaskTypeDoc2MD( grunt ) {
   grunt.registerMultiTask( _m.const.TASKNAME_TYPEDOC2MD, _m.const.TASKDESCRIPTION_TYPEDOC2MD,
-    function () {
-      const task = this;
-      const done = task.async();
-      module.exports.runTaskTypeDoc2MD( grunt, task ).then((       ) => { done()},
-                                                           ( error ) => { grunt.log.error( error ); done( false )});
-  });
+                           module.exports.createTaskFunction( grunt ));
 }

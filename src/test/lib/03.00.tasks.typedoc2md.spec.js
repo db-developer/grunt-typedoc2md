@@ -14,6 +14,11 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
   const tasks   = require( "../../lib/tasks/typedoc2md"   );
 
   describe( "Testing exports of module 'typedoc2md'", () => {
+    it( "Function 'createTaskFunction' should exist (#145)", () => {
+        expect( tasks.createTaskFunction ).not.to.be( undefined  );
+        expect( tasks.createTaskFunction ).not.to.be( null       );
+        expect( tasks.createTaskFunction ).to.be.a(   "function" );
+    });
     it( "Function 'executeTypeDoc2MD' should exist", () => {
         expect( tasks.executeTypeDoc2MD ).not.to.be( undefined  );
         expect( tasks.executeTypeDoc2MD ).not.to.be( null       );
@@ -394,6 +399,77 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         expect(() => { tasks.registerMultiTaskTypeDoc2MD( env.grunt ); }).not.to.throwException();
     });
   });
+  describe( "Testing function 'createTaskFunction' of module 'typedoc2md' (#145)", () => {
+    const GRUNT = { };
+
+    /** Runs the task function with 'run' and resolves with the arguments of 'done'. */
+    function runTask( run ) {
+      return new Promise(( resolve ) => {
+        const task = { async: () => ( ...args ) => { resolve({ args, task }); }};
+        expect( tasks.createTaskFunction( GRUNT, run ).call( task )).to.be( undefined );
+      });
+    }
+    [ undefined, null ].forEach(( value ) => {
+      it( `should throw a TypeError if parameter 'grunt' is ${ value }`, () => {
+          expect(() => { tasks.createTaskFunction( value ); }).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "createTaskFunction: missing parameter 'grunt'" );
+          });
+      });
+      it( `should use 'runTaskTypeDoc2MD' if parameter 'run' is ${ value }`, ( done ) => {
+          const original = tasks.runTaskTypeDoc2MD;
+          const expected = new Error( "error of runTaskTypeDoc2MD" );
+          tasks.runTaskTypeDoc2MD = async () => { throw expected; };
+          runTask( value )
+            .then(({ args }) => {
+              expect( args.length ).to.be( 1 );
+              expect( args[ 0 ]).to.be( expected );
+              done();
+             })
+            .catch(( error ) => { done( error ); })
+            .finally(() => { tasks.runTaskTypeDoc2MD = original; });
+      });
+    });
+    it( "should call 'run' with 'grunt' and the task, and end the task without arguments when it resolves", ( done ) => {
+        const calls = [];
+        runTask( async ( ...args ) => { calls.push( args ); return "result"; })
+          .then(({ args, task }) => {
+            expect( args ).to.eql([]);
+            expect( calls.length ).to.be( 1 );
+            expect( calls[ 0 ].length ).to.be( 2 );
+            expect( calls[ 0 ][ 0 ]).to.be( GRUNT );
+            expect( calls[ 0 ][ 1 ]).to.be( task  );
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+    [ { text: "rejects", run: async ( error ) => { throw error; }},
+      { text: "throws",  run:       ( error ) => { throw error; }}
+    ].forEach(({ text, run }) => {
+      it( `should end the task with the error when 'run' ${ text }`, ( done ) => {
+          const expected = new TypeError( "error of run" );
+          runTask(() => run( expected ))
+            .then(({ args }) => {
+              expect( args.length ).to.be( 1 );
+              expect( args[ 0 ]).to.be( expected );
+              done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+      [ undefined, null, false, "text" ].forEach(( value ) => {
+        it( `should end the task with an error when 'run' ${ text } with ${ JSON.stringify( value )}`, ( done ) => {
+            runTask(() => run( value ))
+              .then(({ args }) => {
+                expect( args.length ).to.be( 1 );
+                expect( args[ 0 ]).to.be.an( Error );
+                expect( args[ 0 ].message ).to.be( String( value ));
+                done();
+               })
+              .catch(( error ) => { done( error ); });
+        });
+      });
+    });
+  });
   describe( "Testing the calls between the functions of module 'typedoc2md' (#54)", () => {
     const PLUGIN    = "typedoc-plugin-markdown";
     const originals = { ...tasks };
@@ -508,14 +584,13 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         tasks.runTaskTypeDoc2MD = async ( ...args ) => { calls.push( args ); };
         registered( grunt ).call( task );
     });
-    it( "the registered task should log the error of 'runTaskTypeDoc2MD' and fail when it rejects", ( done ) => {
+    it( "the registered task should pass the error of 'runTaskTypeDoc2MD' on to Grunt when it rejects (#145)", ( done ) => {
         const expected = new Error( "error of runTaskTypeDoc2MD" );
         const task     = { async: () => ( ...args ) => {
           try {
-            expect( args ).to.eql([ false ]);
-            expect( calls.length   ).to.be( 1 );
-            expect( calls[ 0 ][ 0 ]).to.be( "log.error" );
-            expect( calls[ 0 ][ 1 ]).to.be( expected );
+            expect( args.length ).to.be( 1 );
+            expect( args[ 0 ]   ).to.be( expected );
+            expect( calls       ).to.eql([]);                     // Grunt reports the error, not the task
             done();
           }
           catch( error ) { done( error ); }

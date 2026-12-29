@@ -11,6 +11,7 @@
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD)
     * [.runTaskTypeDoc2MD()](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise</code>
+    * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTaskTypeDoc2MD(grunt)](#module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD)
 
 
@@ -82,10 +83,36 @@
 
 **Returns**: <code>Promise</code> - ... required by callee to terminate async call (on "then")  
 
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
+> Creates the function Grunt calls when the 'typedoc2md' task runs.
+> 
+>  Grunt ignores a Promise returned by a task function. The created
+>  function therefore marks itself as asynchronous with `this.async()`
+>  and finishes the task only after `run` has settled: with `done()` if
+>  it resolves, with `done( error )` if it rejects or throws. Grunt then
+>  reports the message of the error and, with `--stack`, its stack trace
+>  (#145). A value that is no Error is wrapped in one, because Grunt would
+>  take e.g. `done( undefined )` for a success.
+
+**Returns**: <code>function</code> - the task function; Grunt calls it with the task as `this`.  
+**Throws**:
+
+- <code>TypeError</code> If `grunt` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | the runtime 'instance' of grunt, passed to `run`. |
+| [run] | <code>function</code> | runs the task and returns a Promise; defaults to                           `runTaskTypeDoc2MD`. |
+
+
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD"></a>
 
 ### grunt-typedoc2md/tasks/typedoc2md.registerMultiTaskTypeDoc2MD(grunt)
-> Registers the 'typedoc2md' multitask.
+> Registers the 'typedoc2md' multitask. The task function comes from
+>  `createTaskFunction`.
 
 
 | Param | Type |

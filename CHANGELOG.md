@@ -30,6 +30,13 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [2.0.2] - \<date\>
+
+### Changed
+
+- A failing task passes its error on to Grunt: the warning names the reason,
+  and `--stack` shows where the error occurred (#145)
+
 ## [2.0.1] - 2026-12-29
 
 ### Changed
