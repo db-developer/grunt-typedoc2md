@@ -93,7 +93,9 @@ access and takes more than five minutes. Do not run it at the same time as
 `test`, which removes `build/`.
 
 The CI and the release workflow run `test_package` after the build; a
-release publishes exactly the tested `.tgz`.
+release publishes exactly the tested `.tgz`. The CI skips all tests if a
+change cannot affect them (see
+[design decisions](design-decisions.md#the-ci-skips-the-tests-if-a-change-cannot-affect-them)).
 
 ### Deviations
 
