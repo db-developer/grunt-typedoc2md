@@ -12,6 +12,7 @@
     * [.readJSON(grunt, config)](#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
     * [.createReaders(typedoc, [plugins], [enabled])](#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
+    * [.hasTarget([config])](#module_grunt-typedoc2md/tasks/typedoc2md.hasTarget) ⇒ <code>boolean</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.runTaskTypeDoc2MD(grunt, task)](#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>
@@ -94,15 +95,40 @@
 | [enabled] | <code>boolean</code> | true adds the markdown plugin to the list; any                               other value removes it. |
 
 
+<br><a name="module_grunt-typedoc2md/tasks/typedoc2md.hasTarget"></a>
+
+### grunt-typedoc2md/tasks/typedoc2md.hasTarget([config]) ⇒ <code>boolean</code>
+> Checks whether the typedoc options say where typedoc writes its output (#170).
+> 
+>  Without a target, typedoc uses its default folder './docs' and removes this
+>  folder before writing. The order is the one of typedoc: 'out' and the options
+>  for a single output ('html', 'json', 'markdown') count before the list
+>  'outputs'. An empty path is no target, also if another option names one:
+>  typedoc would still use it.
+
+**Returns**: <code>boolean</code> - true, if 'out' has a value; without 'out', if every option
+                   for a single output in 'config' has one, or if there is none
+                   and 'outputs' is not empty. False if 'config' is null or
+                   undefined.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [config] | <code>Object</code> | typedoc options |
+
+
 <br><a name="module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD"></a>
 
 ### grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD(grunt, task, obj) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
 > Return a promise for executing
 > 
->  typedoc writes its default output: Markdown if the markdown plugin is
->  loaded, else HTML. The promise is rejected if the typedoc options do not
->  name the folder 'out': typedoc would use its default './docs' and remove
->  this folder before writing.
+>  typedoc writes its default output to 'out': Markdown if the markdown plugin
+>  is loaded, else HTML. The options 'outputs', 'html', 'json' and 'markdown'
+>  name other outputs. The promise is rejected if the typedoc options name no
+>  target (`hasTarget`): typedoc would use its default './docs' and remove this
+>  folder before writing.
+> 
+>  As on its command line, typedoc writes nothing if its option 'emit' is
+>  'none' (#170). If the file named by 'config' says so, it needs no target.
 > 
 >  The key '$schema' of the file named by 'config' is ignored, as typedoc does
 >  when it reads a file itself (#157). The other keys reach typedoc as options,
@@ -123,7 +149,8 @@
 >  come from a typedoc plugin with a check of its own.
 
 **Returns**: <code>Promise.&lt;(Object\|undefined)&gt;</code> - resolves with `obj` in a dry run, else
-                             with the result of `generateOutputs` of typedoc.  
+                             with the result of `generateOutputs` of typedoc, or
+                             with undefined if 'emit' is 'none'.  
 
 | Param | Type | Description |
 | --- | --- | --- |

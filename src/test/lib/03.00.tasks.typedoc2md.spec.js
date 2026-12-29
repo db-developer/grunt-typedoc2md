@@ -34,6 +34,11 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         expect( tasks.getTypeDoc        ).not.to.be( null       );
         expect( tasks.getTypeDoc        ).to.be.a(   "function" );
     });
+    it( "Function 'hasTarget' should exist (#170)", () => {
+        expect( tasks.hasTarget         ).not.to.be( undefined  );
+        expect( tasks.hasTarget         ).not.to.be( null       );
+        expect( tasks.hasTarget         ).to.be.a(   "function" );
+    });
     it( "Function 'readJSON' should exist", () => {
         expect( tasks.readJSON          ).not.to.be( undefined  );
         expect( tasks.readJSON          ).not.to.be( null       );
@@ -290,6 +295,26 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
         });
     });
   });
+  describe( "Testing function 'hasTarget' of module 'typedoc2md' (#170)", () => {
+    const outputs = [{ name: "json", path: "api.json" }];
+    const TARGETS = [
+      undefined, null, { },
+      // an empty path: typedoc would take it, although 'outputs' or another option names a target
+      ...[ "out", "html", "json", "markdown" ].flatMap(( name ) => [ null, "" ].flatMap(( value ) => [{ [ name ]: value }, { [ name ]: value, outputs }])),
+      { html: "docs", json: "" },
+      ...[ undefined, null, "", { }, 1, [ ]].map(( value ) => ({ outputs: value }))
+    ];
+    for ( const config of TARGETS ) {
+      it( `should return false for ${ JSON.stringify( config )}`, () => {
+          expect( tasks.hasTarget( config )).to.be( false );
+      });
+    }
+    for ( const config of [{ out: "docs" }, { html: "docs" }, { json: "api.json" }, { markdown: "docs" }, { outputs }, { out: "docs", outputs }, { out: "docs", json: "" }]) {
+      it( `should return true for ${ JSON.stringify( config )}`, () => {
+          expect( tasks.hasTarget( config )).to.be( true );
+      });
+    }
+  });
   describe( "Testing function 'executeTypeDoc2MD' of module 'typedoc2md'", () => {
     it( "should be callable without parameters but get rejected", ( done ) => {
         const errmsg = "executeTypeDoc2MD: Missing property 'obj'.";
@@ -334,7 +359,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     it( "should be callable with parameter 'obj' {object} but get rejected (2)", ( done ) => {
         const config  = false;
         const dryrun  = true;
-        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
+        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options ('outputs', 'html', 'json' or 'markdown' can replace it).";
         expect(() => { tasks.executeTypeDoc2MD( undefined, undefined, { config, dryrun, "typedoc-plugin-markdown": false })
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
@@ -356,7 +381,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     });
     it( "should be callable with parameters 'grunt' and 'obj' {object} but get rejected without 'out' (4)", ( done ) => {
         const config  = false;
-        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
+        const errmsg  = "executeTypeDoc2MD: Missing property 'out' in the typedoc options ('outputs', 'html', 'json' or 'markdown' can replace it).";
         expect(() => { tasks.executeTypeDoc2MD( env.grunt, undefined, { config, "typedoc-plugin-markdown": false })
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
@@ -371,7 +396,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     for ( const out of [ null, undefined, "" ]) {
       for ( const dryrun of [ false, true ]) {
       it( `should get rejected before typedoc runs, if 'out' is ${ JSON.stringify( out )} and 'dryrun' ${ dryrun } (#92, #113)`, ( done ) => {
-          const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options.";
+          const errmsg = "executeTypeDoc2MD: Missing property 'out' in the typedoc options ('outputs', 'html', 'json' or 'markdown' can replace it).";
           const grunt  = { file:    { readJSON: () => ({ entryPoints: [ "src/test/templates/index.ts" ], out })},
                            verbose: { ok: () => {}}};
           expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", dryrun, "typedoc-plugin-markdown": true })
@@ -524,6 +549,79 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                             .catch(( error ) => { done( error )});
                      }).not.to.throwException();
     }).timeout( 40000 );
+
+    // the typedoc options that say whether and where typedoc writes its output (#170)
+    /** Creates the folder with a file of its own, runs the task and resolves with the files found afterwards. */
+    function getFiles( dir, options, enabled = true ) {
+      fs.mkdirSync( dir, { recursive: true });
+      fs.writeFileSync( `${ dir }/own.md`, "# own\n" );
+      return tasks.executeTypeDoc2MD( getGrunt({ entryPoints: [ `${ TMP }/index.ts` ], ...options }), undefined, { config: "any.json", "typedoc-plugin-markdown": enabled })
+                  .then(() => fs.readdirSync( dir ));
+    }
+    const EMIT = `${ TMP }/emit`;
+    for ( const { title, options } of [
+      { title: "the file named by 'config', with 'out'",     options: { emit: "none", out: EMIT }},
+      { title: "the file named by 'config', with 'outputs'", options: { emit: "none", outputs: [{ name: "json", path: `${ EMIT }/api.json` }]}},
+      { title: "a configuration file of typedoc",            options: { options: `${ TMP }/emit.json`, out: EMIT }}
+    ]) {
+      it( `should resolve and write nothing, if 'emit' is 'none' in ${ title } (#170)`, ( done ) => {
+          fs.writeFileSync( `${ TMP }/emit.json`, JSON.stringify({ emit: "none" }));
+          getFiles( EMIT, options )
+            .then(( files ) => {
+              expect( files ).to.eql([ "own.md" ]);
+              done();
+             })
+            .catch(( error ) => { done( error )});
+      }).timeout( 40000 );
+    }
+    it( "should still get rejected for an error in the source, if 'emit' is 'none' (#170)", ( done ) => {
+        getFiles( EMIT, { emit: "none", out: EMIT, entryPoints: [ `${ TMP }/broken.ts` ]})
+          .then(() => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error.message ).to.be( "executeTypeDoc2MD: typedoc reported errors." );
+                  done();
+           })
+          .catch(( error ) => { done( error )});
+    }).timeout( 40000 );
+
+    const TARGET = `${ TMP }/target`;
+    for ( const { title, name, options, found, missing } of [
+      { title: "every output of the list 'outputs'",      name: "outputs",  found: [ "md/README.md", "html/index.html", "own.md" ], missing: [ ],
+        options: { outputs: [{ name: "markdown", path: `${ TARGET }/outputs/md` }, { name: "html", path: `${ TARGET }/outputs/html` }]}},
+      { title: "only the JSON file, if 'json' is set",    name: "json",     found: [ "api.json",   "own.md" ], missing: [ "README.md", "index.html" ],
+        options: { json:     `${ TARGET }/json/api.json` }},
+      { title: "only HTML, if 'html' is set",             name: "html",     found: [ "index.html"           ], missing: [ "README.md"               ],
+        options: { html:     `${ TARGET }/html`          }},
+      { title: "only Markdown, if 'markdown' is set",     name: "markdown", found: [ "README.md"            ], missing: [ "index.html"              ],
+        options: { markdown: `${ TARGET }/markdown`      }}
+    ]) {
+      it( `should write ${ title }, without 'out' (#170)`, ( done ) => {
+          const dir = `${ TARGET }/${ name }`;
+          getFiles( dir, options )
+            .then(() => {
+              for ( const file of found   ) { expect( fs.existsSync( `${ dir }/${ file }` )).to.be( true  ); }
+              for ( const file of missing ) { expect( fs.existsSync( `${ dir }/${ file }` )).to.be( false ); }
+              done();
+             })
+            .catch(( error ) => { done( error )});
+      }).timeout( 40000 );
+    }
+    // typedoc itself rejects these values, before it writes
+    for ( const { title, options, enabled } of [
+      { title: "'outputs' is no list",                               options: { outputs:  "any"      }, enabled: true  },
+      { title: "'markdown' is set and the markdown plugin is off",   options: { markdown: `${ TARGET }/off` }, enabled: false }
+    ]) {
+      it( `should get rejected and write nothing, if ${ title } (#170)`, ( done ) => {
+          getFiles( `${ TARGET }/off`, options, enabled )
+            .then(() => { done( new Error( "Should be rejected!" )); },
+                  ( error ) => {
+                    expect( error.message ).to.be( "executeTypeDoc2MD: typedoc reported errors." );
+                    expect( fs.readdirSync( `${ TARGET }/off` )).to.eql([ "own.md" ]);
+                    done();
+             })
+            .catch(( error ) => { done( error )});
+      }).timeout( 40000 );
+    }
 
     // the checks of the typedoc option 'validation'; 'validation.ts' contains
     // one finding for each of these three (#150)
@@ -742,9 +840,10 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                verbose:           { ok:    ( message ) => { calls.push([ "verbose.ok", message ]); }},
                registerMultiTask: ( ...args ) => { calls.push([ "registerMultiTask", ...args ]); }};
     }
-    /** Returns a stub of typedoc, which records the steps of a run without errors. */
-    function typedocstub() {
+    /** Returns a stub of typedoc, which records the steps of a run without errors; 'emit' is the value of this typedoc option. */
+    function typedocstub( emit = "docs" ) {
       const app = { logger:          { hasErrors: () => false },
+                    options:         { getValue: ( name ) => ({ emit })[ name ]},
                     convert:         async (         ) => { calls.push([ "convert" ]); return "project"; },
                     validate:        ( project       ) => { calls.push([ "validate", project ]); },
                     generateOutputs: async ( project ) => { calls.push([ "generateOutputs", project ]); return "result"; }};
@@ -830,6 +929,45 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
             .catch(( error ) => { done( error ); });
       });
     }
+    it( "'executeTypeDoc2MD' should validate, but not call 'generateOutputs', if 'emit' is 'none'; no target is needed (#170)", ( done ) => {
+        tasks.getTypeDoc    = async () => typedocstub( "none" );
+        tasks.readJSON      = () => ({ emit: "none" });
+        tasks.createReaders = () => "readers";
+        tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", [ PLUGIN ]: true })
+          .then(( value ) => {
+            expect( value ).to.be( undefined );
+            expect( calls.map(([ step ]) => step )).to.eql([ "verbose.ok", "bootstrap", "convert", "validate" ]);
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+    for ( const dryrun of [ false, true ]) {
+      it( `'executeTypeDoc2MD' should get rejected before typedoc runs, if 'outputs' is empty and 'dryrun' is ${ dryrun } (#170)`, ( done ) => {
+          tasks.getTypeDoc    = async () => typedocstub();
+          tasks.readJSON      = () => ({ outputs: [ ]});
+          tasks.createReaders = () => "readers";
+          tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", dryrun, [ PLUGIN ]: true })
+            .then((       ) => { done( new Error( "Should be rejected!" )); },
+                  ( error ) => {
+                    expect( error.message ).to.contain( "Missing property 'out' in the typedoc options" );
+                    expect( calls ).to.eql([ ]);
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    }
+    it( "'executeTypeDoc2MD' should log the list 'outputs' in a dry run without 'out' (#170)", ( done ) => {
+        const obj = { config: "any.json", dryrun: true, [ PLUGIN ]: false };
+        tasks.getTypeDoc = async () => typedocstub();
+        tasks.readJSON   = () => ({ outputs: [{ name: "json", path: "api.json" }]});
+        tasks.executeTypeDoc2MD( gruntstub(), undefined, obj )
+          .then(( value ) => {
+            expect( value ).to.be( obj );
+            expect( calls ).to.eql([[ "log.ok", "Will execute: typedoc with config {\"outputs\":[{\"name\":\"json\",\"path\":\"api.json\"}]}" ]]);
+            done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
     [ "getTypeDoc", "readJSON", "createReaders" ].forEach(( name ) => {
       it( `'executeTypeDoc2MD' should get rejected with the error of '${ name }' before typedoc runs`, ( done ) => {
           const expected = new Error( `error of ${ name }` );

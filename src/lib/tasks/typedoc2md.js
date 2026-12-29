@@ -37,9 +37,12 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_GRUNT:        "createTaskFunction: missing parameter 'grunt'",
     ERROR_MSG_MISSING_OBJ:          `${ executetypedoc2md }: ${ missingproperty } 'obj'.`,
     ERROR_MSG_MISSING_CONFIG:       `${ executetypedoc2md }: ${ missingproperty } 'obj.config'.`,
-    ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options.`,
+    ERROR_MSG_MISSING_OUT:          `${ executetypedoc2md }: ${ missingproperty } 'out' in the typedoc options ('outputs', 'html', 'json' or 'markdown' can replace it).`,
     ERROR_MSG_MISSING_PLUGIN:       `${ executetypedoc2md }: ${ missingproperty } 'obj.typedoc-plugin-markdown'.`,
     ERROR_MSG_TYPEDOC_ERRORS:       `${ executetypedoc2md }: typedoc reported errors.`,
+    EMIT:                           "emit",
+    NONE:                           "none",
+    OUT:                            "out",
     PACKAGE:                        "typedoc",
     PLUGIN:                         "typedoc-plugin-markdown",
     READER:                         "grunt-typedoc2md",
@@ -59,6 +62,13 @@ const _STRINGS = _init_STRINGS();
  *  @ignore
  */
 const _READER_ORDER = 1000;
+
+/**
+ *  The typedoc options that name the path of a single output; 'markdown' is an
+ *  option of the markdown plugin.
+ *  @ignore
+ */
+const _SINGLE_OUTPUTS = [ "html", "json", "markdown" ];
 
 /**
  *  Tries to load typedoc package
@@ -166,12 +176,40 @@ module.exports.createReaders = function createReaders( typedoc, plugins, enabled
 }
 
 /**
+ *  Checks whether the typedoc options say where typedoc writes its output (#170).
+ *
+ *  Without a target, typedoc uses its default folder './docs' and removes this
+ *  folder before writing. The order is the one of typedoc: 'out' and the options
+ *  for a single output ('html', 'json', 'markdown') count before the list
+ *  'outputs'. An empty path is no target, also if another option names one:
+ *  typedoc would still use it.
+ *
+ *  @function module:grunt-typedoc2md/tasks/typedoc2md.hasTarget
+ *  @param  {Object}  [config] typedoc options
+ *  @return {boolean} true, if 'out' has a value; without 'out', if every option
+ *                    for a single output in 'config' has one, or if there is none
+ *                    and 'outputs' is not empty. False if 'config' is null or
+ *                    undefined.
+ */
+module.exports.hasTarget = function hasTarget( config ) {
+  if ( ! config ) { return false; }
+  if ( Object.hasOwn( config, _STRINGS.OUT )) { return Boolean( config.out ); }
+  const names = _SINGLE_OUTPUTS.filter(( name ) => Object.hasOwn( config, name ));
+  return ( names.length > 0 ) ? names.every(( name ) => Boolean( config[ name ]))
+                              : ( config.outputs?.length > 0 );
+}
+
+/**
  *  Return a promise for executing
  *
- *  typedoc writes its default output: Markdown if the markdown plugin is
- *  loaded, else HTML. The promise is rejected if the typedoc options do not
- *  name the folder 'out': typedoc would use its default './docs' and remove
- *  this folder before writing.
+ *  typedoc writes its default output to 'out': Markdown if the markdown plugin
+ *  is loaded, else HTML. The options 'outputs', 'html', 'json' and 'markdown'
+ *  name other outputs. The promise is rejected if the typedoc options name no
+ *  target (`hasTarget`): typedoc would use its default './docs' and remove this
+ *  folder before writing.
+ *
+ *  As on its command line, typedoc writes nothing if its option 'emit' is
+ *  'none' (#170). If the file named by 'config' says so, it needs no target.
  *
  *  The key '$schema' of the file named by 'config' is ignored, as typedoc does
  *  when it reads a file itself (#157). The other keys reach typedoc as options,
@@ -197,7 +235,8 @@ module.exports.createReaders = function createReaders( typedoc, plugins, enabled
  *  @param  {grunt.task}  task  the current task
  *  @param  {Object}      obj   the checked options, as returned by `toArgs`.
  *  @return {Promise<Object|undefined>} resolves with `obj` in a dry run, else
- *                              with the result of `generateOutputs` of typedoc.
+ *                              with the result of `generateOutputs` of typedoc, or
+ *                              with undefined if 'emit' is 'none'.
  */
 module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task, obj ) {
   if ( ! obj ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OBJ ); }
@@ -212,7 +251,9 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
   const config  = module.exports.readJSON( grunt, obj.config ) || { };
   delete config.$schema;                                // for editors only, no typedoc option
 
-  if ( ! config.out ) { throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT ); }
+  if (( config.emit !== _STRINGS.NONE ) && ( ! module.exports.hasTarget( config ))) {
+       throw new Error( _STRINGS.ERROR_MSG_MISSING_OUT );
+  }
 
   // a copy: a list 'plugin' added to 'config' itself would replace the one of typedoc's own files
   const logged  = module.exports.setMarkdownPlugin( structuredClone( config ), obj[ _STRINGS.PLUGIN ]);
@@ -237,6 +278,8 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
   check( project );                                     // sources: no project on errors
   app.validate( project );
   check( true );                                        // checks of the option 'validation'
+  if ( app.options.getValue( _STRINGS.EMIT ) === _STRINGS.NONE ) { return undefined; }
+
   const result  = await app.generateOutputs( project );
   check( true );                                        // output
   return result;

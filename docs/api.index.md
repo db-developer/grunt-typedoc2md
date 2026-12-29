@@ -24,6 +24,7 @@
     * [.readJSON(grunt, config)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.readJSON) ⇒ <code>object</code>
     * [.setMarkdownPlugin([config], [enabled])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.setMarkdownPlugin) ⇒ <code>Object</code>
     * [.createReaders(typedoc, [plugins], [enabled])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.createReaders) ⇒ <code>Array.&lt;Object&gt;</code>
+    * [.hasTarget([config])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.hasTarget) ⇒ <code>boolean</code>
     * [.executeTypeDoc2MD(grunt, task, obj)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.runTaskTypeDoc2MD(grunt, task)](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.runTaskTypeDoc2MD) ⇒ <code>Promise.&lt;(Object\|undefined)&gt;</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/typedoc2md.md#module_grunt-typedoc2md/tasks/typedoc2md.createTaskFunction) ⇒ <code>function</code>

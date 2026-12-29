@@ -30,6 +30,22 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [2.2.0] - \<date\>
+
+### Added
+
+- The JSON file named by `config` can name the output with the typedoc options
+  `outputs`, `html`, `json` or `markdown` instead of `out`, for example to
+  write Markdown and HTML in one run, or only a JSON file. Before, the task
+  failed without `out` (#170)
+
+### Fixed
+
+- The typedoc option `emit` with the value `none` has an effect: typedoc checks
+  the sources and writes nothing. Before, the task wrote the output and
+  removed what was in the output folder. If the JSON file named by `config`
+  contains `"emit": "none"`, it does not have to name an output (#170)
+
 ## [2.1.0] - 2026-12-29
 
 ### Changed
