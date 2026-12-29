@@ -23,6 +23,8 @@ function _init_STRINGS() {
   const errormsg  = `typedoc2md.js - Function '${ toargs }': missing parameter`;
 
   return {    
+    DRYRUN:                           "dryrun",
+    ERROR_MSG_INVALID_BOOLEAN:        "expected true or false, got",
     ERROR_MSG_INVALID_CONFIG:         "Invalid value for option 'config': expected a non-empty string, got",
     ERROR_MSG_INVALID_DRYRUN_ENV:     "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got",
     ERROR_MSG_MISSING_CONFIG:         "Missing option 'config': expected the path of a JSON file with typedoc options.",
@@ -31,6 +33,7 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
     GETCONFIG:                        "getConfig",
     GETDRYRUN:                        "getDryrun",
+    GETMARKDOWN:                      "getMarkdown",
     GETOPTIONS:                       "getOptions",
     GETTASKOPTIONS:                   "getTaskOptions",
     PLUGIN:                           "typedoc-plugin-markdown",
@@ -49,6 +52,24 @@ const _STRINGS = _init_STRINGS();
  *  @ignore
  */
 const _DRYRUN_ENV = { "true": true, "false": false };
+
+/**
+ *  Checks an option that is either `true` or `false` (#114).
+ *
+ *  @param  {string} option  the name of the option, for the message
+ *  @param  {*}      value   the value of the option
+ *  @return {boolean|undefined} the value; `undefined` if the option is not
+ *                           set (`undefined` or `null`)
+ *  @throws {TypeError}      If `value` is anything else.
+ *  @ignore
+ */
+function _checkBoolean( option, value ) {
+  if (( value === undefined ) || ( value === null )) { return undefined; }
+  if ( typeof value !== "boolean" ) {
+       throw new TypeError( `Invalid value for option '${ option }': ${ _STRINGS.ERROR_MSG_INVALID_BOOLEAN } ${ util.inspect( value )}` );
+  }
+  return value;
+}
 
 /**
  *  Defines and returns the set of options that is passed to task 'typedoc2md'.
@@ -88,8 +109,7 @@ function getConfig( value ) {
  *  these that is set applies:
  *
  *  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
- *     count as not set. Any other value counts as not set, too; this is
- *     deprecated, 2.0.0 rejects it (#114);
+ *     count as not set, any other value is rejected (#114);
  *  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
  *     or `""` counts as not set;
  *  3. the default `false`.
@@ -98,11 +118,13 @@ function getConfig( value ) {
  *
  *  @param  {*} [value]   the value of the option `dryrun`
  *  @return {boolean}     `true` for a dry run
- *  @throws {TypeError}   If the option is not set and `DRYRUN` is neither
- *                        `"true"`, `"false"` nor `""`.
+ *  @throws {TypeError}   If the option has an invalid value, or if it is not
+ *                        set and `DRYRUN` is neither `"true"`, `"false"`
+ *                        nor `""`.
  */
 function getDryrun( value ) {
-  if ( typeof value === "boolean" ) { return value; }
+  const option = _checkBoolean( _STRINGS.DRYRUN, value );
+  if ( option !== undefined ) { return option; }
 
   const env = process.env.DRYRUN;
   if (( env === undefined ) || ( env === "" )) { return getOptions().dryrun; }
@@ -113,33 +135,49 @@ function getDryrun( value ) {
 }
 
 /**
+ *  Determines whether typedoc writes Markdown (#114).
+ *
+ *  @param  {*} [value]   the value of the option `typedoc-plugin-markdown`;
+ *                        `null` and `undefined` count as not set
+ *  @return {boolean}     the value, or the default `true` if it is not set
+ *  @throws {TypeError}   If `value` is neither `true` nor `false`.
+ */
+function getMarkdown( value ) {
+  return _checkBoolean( _STRINGS.PLUGIN, value ) ?? getOptions()[ _STRINGS.PLUGIN ];
+}
+
+/**
  *  Returns grunt task specific options for 'typedoc2md'.
  *  Note: 'typedoc2md' default options and configuration
  *        options have already been merged!
  *
  *  `dryrun` is determined by `getDryrun`: if the option is not set, the
- *  environment variable `DRYRUN` decides (#77).
+ *  environment variable `DRYRUN` decides (#77). `typedoc-plugin-markdown`
+ *  is determined by `getMarkdown` (#114).
  *
  *  @param  {grunt.task}  task
  *
  *  @return {Object}      'typedoc2md' options for grunt task
- *  @throws {TypeError}   If `DRYRUN` has an invalid value (see `getDryrun`)
+ *  @throws {TypeError}   If `dryrun`, `DRYRUN` or `typedoc-plugin-markdown`
+ *                        has an invalid value (see `getDryrun`, `getMarkdown`)
  */
 function getTaskOptions( task ) {
   const  taskopts = task.options();
-  const  dryrun   = getDryrun( taskopts.dryrun );   // before the copy: JSON drops functions and NaN
+  // checked before the copy: JSON drops functions and turns NaN into null
+  const  checked  = { dryrun:              getDryrun(   taskopts.dryrun ),
+                      [ _STRINGS.PLUGIN ]: getMarkdown( taskopts[ _STRINGS.PLUGIN ])};
   const  dfltopts = JSON.parse( JSON.stringify( getOptions()));
   const  options  = JSON.parse( JSON.stringify( taskopts ));
-  return Object.assign( dfltopts, options, { dryrun });
+  return Object.assign( dfltopts, options, checked );
 }
 
 /**
  *  Convert grunt task specific options for 'typedoc2md' to an 
  *  array of arguments, which will be used for calling typedoc.
- *  The promise is rejected if the environment variable `DRYRUN` has an
- *  invalid value (see `getDryrun`), or if `config` is missing or invalid
- *  (see `getConfig`). If `typedoc-plugin-markdown` is `null` or
- *  `undefined`, its default applies.
+ *  The promise is rejected if `dryrun` or the environment variable `DRYRUN`
+ *  has an invalid value (see `getDryrun`), if `config` is missing or invalid
+ *  (see `getConfig`), or if `typedoc-plugin-markdown` has an invalid value
+ *  (see `getMarkdown`).
  *
  *  @param  {grunt}                   grunt
  *  @param  {grunt.task}              task
@@ -163,9 +201,9 @@ function toArgs( grunt, task, options ) {
     }
     try {
           resolve({ ...options,
-                    dryrun:              getDryrun( options.dryrun ),
-                    config:              getConfig( options.config ),
-                    [ _STRINGS.PLUGIN ]: options[ _STRINGS.PLUGIN ] ?? getOptions()[ _STRINGS.PLUGIN ]
+                    dryrun:              getDryrun(   options.dryrun ),
+                    config:              getConfig(   options.config ),
+                    [ _STRINGS.PLUGIN ]: getMarkdown( options[ _STRINGS.PLUGIN ])
           });
     }
     catch( error ) { reject( error ); }
@@ -178,6 +216,9 @@ Object.defineProperty( module.exports, _STRINGS.GETCONFIG,      {
   writable: false, enumerable: true, configurable: false });
 Object.defineProperty( module.exports, _STRINGS.GETDRYRUN,      {
   value:    getDryrun,
+  writable: false, enumerable: true, configurable: false });
+Object.defineProperty( module.exports, _STRINGS.GETMARKDOWN,    {
+  value:    getMarkdown,
   writable: false, enumerable: true, configurable: false });
 Object.defineProperty( module.exports, _STRINGS.GETOPTIONS,     {
   value:    getOptions,

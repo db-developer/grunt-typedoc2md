@@ -18,6 +18,17 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.0.0] - \<date\>
+
+### Changed
+
+- **Breaking:** the options `typedoc-plugin-markdown` and `dryrun` accept only
+  `true` and `false`; `undefined` and `null` still count as not set. Any
+  other value makes the task fail before it does any work, also strings
+  such as `"true"` and `"false"`. Before, such a value of
+  `typedoc-plugin-markdown` had the effect of `false`, and one of `dryrun`
+  was ignored (#114)
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
