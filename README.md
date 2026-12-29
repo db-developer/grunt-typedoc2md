@@ -158,9 +158,12 @@ typedoc does not know the options of a plugin that it does not load, and the
 task fails if one of the files sets such an option. With
 `typedoc-plugin-markdown: false`, for example, no file may set `mergeReadme`.
 
-The following example assumes that the grunt plugin `load-grunt-config` is
-used. Alternatively, the configuration can of course be written into
-`Gruntfile.js`.
+The following example assumes that the package
+[`load-grunt-config-files`](https://www.npmjs.com/package/load-grunt-config-files)
+is used. It loads a folder with one configuration file per task, for example
+`grunt/typedoc2md.js`. It does not load plugins: load this plugin in your
+`Gruntfile.js`, see [getting started](#getting-started). Alternatively, the
+configuration can of course be written into `Gruntfile.js`.
 
 ```javascript
 // file typedoc2md.js
