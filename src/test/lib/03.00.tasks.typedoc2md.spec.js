@@ -417,6 +417,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
       { title: "a type error in the source",      options: { entryPoints: [ `${ TMP }/broken.ts` ]}},
       { title: "an entry point without a file",   options: { entryPoints: [ `${ TMP }/no-such-file.ts` ]}},
       { title: "an unknown typedoc option",       options: { entryPoints: [ `${ TMP }/index.ts` ], nosuchoption: true }},
+      { title: "the unsupported key 'extends'",   options: { entryPoints: [ `${ TMP }/index.ts` ], extends: [ "./base.json" ]}},
       { title: "a plugin that cannot be loaded",  options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ "no-such-plugin" ]}},
       { title: "an error of a plugin during the validation", options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ `./${ TMP }/validation.error.js` ]}}
     ];
@@ -468,6 +469,32 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                        }).not.to.throwException();
       }).timeout( 40000 );
     }
+    it( "should ignore '$schema' in the typedoc options and write the output (#157)", ( done ) => {
+        const out   = `${ TMP }/schema`;
+        const grunt = getGrunt({ $schema: "https://typedoc.org/schema.json", entryPoints: [ `${ TMP }/index.ts` ], out });
+        expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                            .then((  value ) => {
+                              expect( fs.existsSync( `${ out }/README.md` )).to.be( true );
+                              done();
+                             })
+                            .catch(( error ) => { done( error )});
+                     }).not.to.throwException();
+    }).timeout( 40000 );
+    it( "should write the output, if the typedoc option 'options' names a file with 'extends' and paths relative to it (#157)", ( done ) => {
+        const dir   = `${ TMP }/extends`;
+        const out   = `${ dir }/docs`;
+        const grunt = getGrunt({ options: `${ dir }/typedoc.json`, out });
+        fs.mkdirSync( dir, { recursive: true });
+        fs.writeFileSync( `${ dir }/base.json`,    JSON.stringify({ entryPoints: [ "../index.ts" ]}));
+        fs.writeFileSync( `${ dir }/typedoc.json`, JSON.stringify({ extends: [ "./base.json" ]}));
+        expect(() => { tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                            .then((  value ) => {
+                              expect( fs.existsSync( `${ out }/README.md` )).to.be( true );
+                              done();
+                             })
+                            .catch(( error ) => { done( error )});
+                     }).not.to.throwException();
+    }).timeout( 40000 );
     it( "should get rejected, if typedoc cannot write the output (#100)", ( done ) => {
         const errmsg = "executeTypeDoc2MD: typedoc reported errors.";
         const grunt  = getGrunt({ entryPoints: [ `${ TMP }/index.ts` ], out: `${ TMP }/index.ts/file-not-folder` });
@@ -764,6 +791,20 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
            })
           .catch(( error ) => { done( error ); });
     });
+    for ( const [ dryrun, log ] of [[ false, "verbose.ok" ], [ true, "log.ok" ]]) {
+      it( `'executeTypeDoc2MD' should neither log '$schema' nor pass it to typedoc, if 'dryrun' is ${ dryrun } (#157)`, ( done ) => {
+          tasks.getTypeDoc    = async () => typedocstub();
+          tasks.readJSON      = () => ({ $schema: "any", out: "out", name: "any" });
+          tasks.createReaders = () => "readers";
+          tasks.executeTypeDoc2MD( gruntstub(), undefined, { config: "any.json", dryrun, [ PLUGIN ]: true })
+            .then(() => {
+              expect( calls[ 0 ]).to.eql([ log, "Will execute: typedoc with config {\"out\":\"out\",\"name\":\"any\"}" ]);
+              expect( calls[ 1 ]).to.eql( dryrun ? undefined : [ "bootstrap", { out: "out", name: "any" }, "readers" ]);
+              done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    }
     [ "getTypeDoc", "readJSON", "createReaders" ].forEach(( name ) => {
       it( `'executeTypeDoc2MD' should get rejected with the error of '${ name }' before typedoc runs`, ( done ) => {
           const expected = new Error( `error of ${ name }` );

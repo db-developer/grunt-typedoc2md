@@ -60,6 +60,11 @@ This file records every change that affects users of the package, including chan
   was not loaded, and with `typedoc-plugin-markdown: false` the string
   `"typedoc-plugin-markdown"` was not removed. A run that succeeded by mistake
   can fail now if the plugin cannot be loaded or reports an error (#154)
+- The key `$schema` in the JSON file named by `config` is ignored, as typedoc
+  does; before, the task failed with `Unknown option '$schema'`. `README.md`
+  says that relative paths in this file start at the current working
+  directory, that `extends` is not supported, and how to use an existing
+  typedoc configuration that needs either (#157)
 
 ## [2.0.1] - 2026-12-29
 

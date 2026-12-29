@@ -104,6 +104,11 @@
 >  name the folder 'out': typedoc would use its default './docs' and remove
 >  this folder before writing.
 > 
+>  The key '$schema' of the file named by 'config' is ignored, as typedoc does
+>  when it reads a file itself (#157). The other keys reach typedoc as options,
+>  so relative paths start at the current working directory, and 'extends' is
+>  an unknown option.
+> 
 >  It is also rejected if typedoc has logged an error; warnings do not change
 >  the result. typedoc itself only logs its errors, so they are checked after
 >  every step. Errors found before the output is written keep the folder 'out'
