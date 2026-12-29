@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.0.1] - \<date\>
+
+### Changed
+
+- `lib/index.js` is no longer minified and no longer contains an inline
+  source map: the code in `node_modules` is readable, with its doc comments,
+  and the file is smaller (#78)
+
 ## [2.0.0] - 2026-12-29
 
 ### Changed
