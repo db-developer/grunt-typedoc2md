@@ -124,51 +124,38 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     });
   });
   describe( "Testing function 'readJSON' of module 'typedoc2md'", () => {
-    it( "should be callable without parameters", ( done ) => {
-        expect(() => {  const jsonobj = tasks.readJSON()
-                        expect( jsonobj ).to.be( undefined );
-                        done();
-                     }).not.to.throwException(( error ) => { done( error )});
+    it( "should be callable without parameters", () => {
+        expect( tasks.readJSON()).to.be( undefined );
     });
-    it( "should be callable with parameter 'grunt'", ( done ) => {
-        expect(() => {  const jsonobj = tasks.readJSON( env.grunt )
-                        expect( jsonobj ).to.be( undefined );
-                        done();
-                     }).not.to.throwException(( error ) => { done( error )});
+    it( "should be callable with parameter 'grunt'", () => {
+        expect( tasks.readJSON( env.grunt )).to.be( undefined );
     });
-    it( "should be callable with parameter 'config' and fail", ( done ) => {
+    it( "should be callable with parameter 'config' and fail", () => {
         const config = ".config/typedoc/does-not-exist.json";
         const errmsg = "error reading config '.config/typedoc/does-not-exist.json': "
-        expect(() => {  tasks.readJSON( undefined, config );
-                        done( new Error( "Should be rejected!" ));
-                     }).to.throwException(( error ) => {
-                        // console.log( error );
-                        expect( error ).to.be.an( Error );
-                        expect( error.message.startsWith( errmsg )).to.be.ok();
-                        done();
-                     });
+        expect(() => { tasks.readJSON( undefined, config ); }).to.throwException(( error ) => {
+          // console.log( error );
+          expect( error ).to.be.an( Error );
+          expect( error.message.startsWith( errmsg )).to.be.ok();
+        });
     });
-    it( "should be callable with parameters 'grunt' and 'config' (0)", ( done ) => {
+    it( "should be callable with parameters 'grunt' and 'config' (0)", () => {
         const config = ".config/typedoc/does-not-exist.json";
         const errmsg = "error reading config '.config/typedoc/does-not-exist.json': Unable to read";
-        expect(() => {  tasks.readJSON( env.grunt, config );
-                        done( new Error( "Should throw!" ));
-                     }).to.throwException(( error ) => {
-                        expect( error ).to.be.an( Error );
-                        expect( error.message.startsWith( errmsg )).to.be.ok();
-                        expect( error.cause ).to.be.an( Error );
-                        done();
-                     });
+        expect(() => { tasks.readJSON( env.grunt, config ); }).to.throwException(( error ) => {
+          expect( error ).to.be.an( Error );
+          expect( error.message.startsWith( errmsg )).to.be.ok();
+          expect( error.cause ).to.be.an( Error );
+        });
     });
-    it( "should be callable with parameters 'grunt' and 'config' (1)", ( done ) => {
+    it( "should be callable with parameters 'grunt' and 'config' (1)", () => {
         const config = ".config/typedoc/typedoc.json";
-        expect(() => {  const jsonobj = tasks.readJSON( env.grunt, config )
-                        // console.log( jsonobj );
-                        expect( jsonobj ).not.to.be( undefined );
-                        expect( jsonobj ).not.to.be( null      );
-                        expect( jsonobj ).to.be.an(  "object"  );
-                        done();
-                     }).to.throwException(( error ) => { done( error )})
+        expect(() => { tasks.readJSON( env.grunt, config ); }).not.to.throwException();
+        expect( tasks.readJSON( env.grunt, config )).to.eql({
+          entryPoints:     [ "src/test/templates/index.ts" ],
+          out:             "./dist/testdocs",
+          compilerOptions: { types: [] }
+        });
     });
   });
   describe( "Testing function 'executeTypeDoc2MD' of module 'typedoc2md'", () => {
