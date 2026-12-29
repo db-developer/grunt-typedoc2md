@@ -37,6 +37,15 @@ This file records every change that affects users of the package, including chan
 - A failing task passes its error on to Grunt: the warning names the reason,
   and `--stack` shows where the error occurred (#145)
 
+### Fixed
+
+- The checks of the typedoc option `validation` run, for example for links
+  without a target; before, the option had no effect. typedoc switches some
+  of the checks on by default, so you may see new warnings without a change
+  of your configuration. Warnings do not make the task fail, but an error
+  that a typedoc plugin reports during these checks does: a run with such a
+  plugin that succeeded by mistake fails now (#150)
+
 ## [2.0.1] - 2026-12-29
 
 ### Changed

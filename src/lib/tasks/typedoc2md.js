@@ -128,6 +128,10 @@ module.exports.setMarkdownPlugin = function setMarkdownPlugin( config, enabled )
  *  every step. Errors found before the output is written keep the folder 'out'
  *  as it is.
  *
+ *  As on its command line, typedoc runs the checks of its option 'validation'
+ *  before it writes the output (#150). They report warnings; an error can only
+ *  come from a typedoc plugin with a check of its own.
+ *
  *  @async
  *  @function module:grunt-typedoc2md/tasks/typedoc2md.executeTypeDoc2MD
  *  @param  {grunt}       grunt the runtime 'instance' of grunt.
@@ -167,6 +171,8 @@ module.exports.executeTypeDoc2MD = async function executeTypeDoc2MD( grunt, task
   check( true );                                        // typedoc options, plugins
   const project = await app.convert();
   check( project );                                     // sources: no project on errors
+  app.validate( project );
+  check( true );                                        // checks of the option 'validation'
   const result  = await app.generateOutputs( project );
   check( true );                                        // output
   return result;

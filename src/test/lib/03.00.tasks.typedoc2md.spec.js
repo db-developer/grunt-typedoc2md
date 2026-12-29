@@ -290,7 +290,8 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
       { title: "a type error in the source",      options: { entryPoints: [ `${ TMP }/broken.ts` ]}},
       { title: "an entry point without a file",   options: { entryPoints: [ `${ TMP }/no-such-file.ts` ]}},
       { title: "an unknown typedoc option",       options: { entryPoints: [ `${ TMP }/index.ts` ], nosuchoption: true }},
-      { title: "a plugin that cannot be loaded",  options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ "no-such-plugin" ]}}
+      { title: "a plugin that cannot be loaded",  options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ "no-such-plugin" ]}},
+      { title: "an error of a plugin during the validation", options: { entryPoints: [ `${ TMP }/index.ts` ], plugin: [ `./${ TMP }/validation.error.js` ]}}
     ];
     /** Returns a stub of grunt, whose 'readJSON' returns the typedoc options. */
     function getGrunt( options ) {
@@ -343,6 +344,52 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
                              })
                             .catch(( error ) => { done( error )});
                      }).not.to.throwException();
+    }).timeout( 40000 );
+
+    // the checks of the typedoc option 'validation'; 'validation.ts' contains
+    // one finding for each of these three (#150)
+    const FINDINGS = { notExported: "NotExported", invalidLink: "NoSuchSymbol", notDocumented: "notDocumented" };
+    const NAMES    = Object.keys( FINDINGS );
+
+    /** Runs the task for 'validation.ts' and resolves with the warnings of typedoc. */
+    function getWarnings( options ) {
+      const grunt    = getGrunt({ entryPoints: [ `${ TMP }/validation.ts` ], ...options });
+      const warn     = console.warn;
+      const warnings = [];
+      console.warn   = ( message ) => { warnings.push( message )};
+      return tasks.executeTypeDoc2MD( grunt, undefined, { config: "any.json", "typedoc-plugin-markdown": true })
+                  .finally(() => { console.warn = warn })
+                  .then(() => warnings );
+    }
+    for ( const name of NAMES ) {
+      it( `should report the finding of the check '${ name }' as a warning, and nothing of the checks that are off (#150)`, ( done ) => {
+          const validation = Object.fromEntries( NAMES.map(( check ) => [ check, check === name ]));
+          getWarnings({ validation, out: `${ TMP }/validation.${ name }` })
+            .then(( warnings ) => {
+              expect( warnings.length ).to.be( 1 );
+              expect( warnings[ 0 ]).to.contain( FINDINGS[ name ]);
+              done();
+             })
+            .catch(( error ) => { done( error )});
+      }).timeout( 40000 );
+    }
+    it( "should report nothing, if the option 'validation' is false (#150)", ( done ) => {
+        getWarnings({ validation: false, out: `${ TMP }/validation.off` })
+          .then(( warnings ) => {
+            expect( warnings ).to.eql([]);
+            done();
+           })
+          .catch(( error ) => { done( error )});
+    }).timeout( 40000 );
+    it( "should resolve and write the output with warnings of the validation, also if typedoc is to treat them as errors (#150)", ( done ) => {
+        const out = `${ TMP }/validation.on`;
+        getWarnings({ validation: true, treatWarningsAsErrors: true, treatValidationWarningsAsErrors: true, out })
+          .then(( warnings ) => {
+            expect( warnings.length ).to.be( NAMES.length );
+            expect( fs.existsSync( `${ out }/README.md` )).to.be( true );
+            done();
+           })
+          .catch(( error ) => { done( error )});
     }).timeout( 40000 );
   });
   describe( "Testing function 'runTaskTypeDoc2MD' of module 'typedoc2md'", () => {
@@ -486,6 +533,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
     function typedocstub() {
       const app = { logger:          { hasErrors: () => false },
                     convert:         async (         ) => { calls.push([ "convert" ]); return "project"; },
+                    validate:        ( project       ) => { calls.push([ "validate", project ]); },
                     generateOutputs: async ( project ) => { calls.push([ "generateOutputs", project ]); return "result"; }};
       return { Application: { bootstrapWithPlugins: async ( config ) => { calls.push([ "bootstrap", config ]); return app; }}};
     }
@@ -509,6 +557,7 @@ describe( "03.00.tasks.typedoc2md.spec.js - Testing module 'lib/task/typedoc2md.
               [ "setMarkdownPlugin", "enabled"                       ],
               [ "bootstrap",         { out: "out", changed: true }   ],
               [ "convert"                                            ],
+              [ "validate",          "project"                       ],
               [ "generateOutputs",   "project"                       ]
             ]);
             done();

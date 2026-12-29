@@ -55,7 +55,8 @@ None yet.
   while the output is written, the old documentation is gone.
 - The task runs typedoc once. typedoc's watch mode is not supported.
 - Warnings of typedoc never make the task fail, also not with the typedoc
-  option `treatWarningsAsErrors`: only typedoc's command line evaluates it.
+  options `treatWarningsAsErrors` and `treatValidationWarningsAsErrors`: only
+  typedoc's command line evaluates them.
 - Newer versions of Node.js and Grunt are allowed without an upper bound,
   but not tested.
 

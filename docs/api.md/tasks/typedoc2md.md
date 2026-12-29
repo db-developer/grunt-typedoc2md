@@ -76,6 +76,10 @@
 >  the result. typedoc itself only logs its errors, so they are checked after
 >  every step. Errors found before the output is written keep the folder 'out'
 >  as it is.
+> 
+>  As on its command line, typedoc runs the checks of its option 'validation'
+>  before it writes the output (#150). They report warnings; an error can only
+>  come from a typedoc plugin with a check of its own.
 
 **Returns**: <code>Promise.&lt;(Object\|undefined)&gt;</code> - resolves with `obj` in a dry run, else
                              with the result of `generateOutputs` of typedoc.  
