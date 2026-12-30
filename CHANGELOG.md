@@ -39,7 +39,7 @@ This file records every change that affects users of the package, including chan
 - The README names `load-grunt-plugin-tasks` as the way to load all Grunt
   plugins of a project with one call (#180)
 - `README.md`, `AI.md` and `CHANGELOG.md` no longer link to `AGENTS.md`, which
-  is no longer part of the repository
+  is no longer part of the repository (#190)
 
 ## [2.2.0] - 2026-12-29
 
